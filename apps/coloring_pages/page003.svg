@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" style="background:#ffffff; display:block;">
+  <defs>
+    <style>
+      .line {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ink {
+        fill: #000000;
+        stroke: none;
+      }
+      .open-line {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff" />
+
+  <!-- Sun -->
+  <g id="sun" transform="translate(465, 130)">
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(0)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(45)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(90)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(135)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(180)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(225)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(270)" />
+    <path class="line" d="M -14 -68 Q 0 -110, 14 -68 Q 0 -60, -14 -68 Z" transform="rotate(315)" />
+    <circle class="line" cx="0" cy="0" r="54" />
+  </g>
+
+  <!-- Fluffy Clouds -->
+  <g id="clouds">
+    <!-- Left-Center Cloud -->
+    <path class="line" d="M 762 198
+      C 722 204, 710 158, 744 142
+      C 740 108, 778 96, 802 112
+      C 818 76, 872 78, 884 114
+      C 918 102, 950 128, 938 158
+      C 970 172, 956 218, 918 210
+      C 900 228, 862 228, 842 210
+      C 818 228, 778 224, 762 198 Z" />
+    <!-- Right-Center Cloud -->
+    <path class="line" d="M 1114 176
+      C 1070 182, 1060 132, 1096 118
+      C 1092 84, 1132 68, 1160 86
+      C 1182 48, 1246 50, 1260 90
+      C 1300 82, 1324 118, 1298 146
+      C 1324 174, 1292 208, 1260 192
+      C 1238 214, 1198 214, 1176 194
+      C 1152 212, 1126 202, 1114 176 Z" />
+  </g>
+
+  <!-- Ocean Back Band -->
+  <path class="line" d="M -10 415 L 1610 415 L 1610 640 L -10 640 Z" />
+
+  <!-- Sailboat on the Water -->
+  <g id="sailboat">
+    <!-- Mast -->
+    <rect class="line" x="404" y="236" width="12" height="196" />
+    <!-- Top Flag -->
+    <polygon class="line" points="416,238 462,252 416,266" />
+    <!-- Left Main Sail -->
+    <path class="line" d="M 404 252 C 348 300, 324 360, 318 416 L 404 416 Z" />
+    <!-- Right Front Sail -->
+    <path class="line" d="M 416 272 C 458 318, 480 366, 490 416 L 416 416 Z" />
+    <!-- Boat Hull -->
+    <path class="line" d="M 304 428 L 516 428 C 502 478, 322 478, 304 428 Z" />
+  </g>
+
+  <!-- Ocean Middle Wave Band -->
+  <path class="line" d="M -10 472
+    Q 190 448, 390 472
+    T 790 472
+    T 1190 472
+    T 1610 472
+    L 1610 640 L -10 640 Z" />
+
+  <!-- Friendly Smiling Whale -->
+  <g id="whale">
+    <!-- Water Spout -->
+    <path class="line" d="M 774 416 C 770 388, 742 368, 722 378 C 710 384, 718 400, 734 396 C 748 392, 762 402, 766 418 Z" />
+    <path class="line" d="M 784 416 C 788 386, 816 364, 838 374 C 850 380, 842 396, 826 392 C 812 388, 796 400, 792 418 Z" />
+    <!-- Whale Body & Tail -->
+    <path class="line" d="M 692 548
+      C 684 446, 746 412, 814 422
+      C 862 430, 878 468, 906 488
+      C 918 456, 948 434, 964 448
+      C 976 460, 954 490, 932 500
+      C 960 502, 978 518, 966 534
+      C 950 548, 914 532, 896 524
+      C 846 552, 744 560, 692 548 Z" />
+    <!-- Whale Belly Patch -->
+    <path class="line" d="M 696 544 C 718 506, 782 502, 822 542 C 776 556, 722 554, 696 544 Z" />
+    <!-- Eye & Happy Smile -->
+    <circle class="ink" cx="744" cy="472" r="7.5" />
+    <path class="open-line" d="M 702 500 Q 728 516, 756 500" />
+  </g>
+
+  <!-- Ocean Front Wave Band -->
+  <path class="line" d="M -10 534
+    Q 210 510, 410 534
+    T 810 534
+    T 1210 534
+    T 1610 534
+    L 1610 640 L -10 640 Z" />
+
+  <!-- Sandy Beach Foreground -->
+  <path class="line" d="M -10 594
+    Q 420 622, 820 596
+    Q 1220 572, 1610 594
+    L 1610 910 L -10 910 Z" />
+
+  <!-- Palm Tree (Left Edge) -->
+  <g id="palm-tree">
+    <!-- Curved Trunk -->
+    <path class="line" d="M 32 714 C 60 554, 92 404, 128 232 L 172 238 C 142 408, 122 558, 110 714 Z" />
+    <!-- Simple Trunk Rings -->
+    <path class="open-line" d="M 106 346 Q 128 354, 148 344" />
+    <path class="open-line" d="M 86 456 Q 112 464, 134 454" />
+    <path class="open-line" d="M 64 568 Q 92 576, 120 566" />
+    <!-- 5 Simple Palm Fronds -->
+    <path class="line" d="M 150 226 C 92 142, 18 134, -26 186 C 34 190, 94 206, 150 226 Z" />
+    <path class="line" d="M 150 226 C 72 216, 8 252, -22 326 C 38 286, 94 260, 150 226 Z" />
+    <path class="line" d="M 150 226 C 128 130, 168 64, 240 58 C 214 114, 184 166, 150 226 Z" />
+    <path class="line" d="M 150 226 C 216 146, 296 146, 344 196 C 280 196, 214 206, 150 226 Z" />
+    <path class="line" d="M 150 226 C 226 220, 290 256, 314 330 C 254 290, 204 260, 150 226 Z" />
+    <!-- Coconuts -->
+    <circle class="line" cx="132" cy="248" r="20" />
+    <circle class="line" cx="166" cy="250" r="20" />
+  </g>
+
+  <!-- Beach Sandcastle -->
+  <g id="sandcastle">
+    <!-- Top Flag -->
+    <line class="open-line" x1="415" y1="490" x2="415" y2="444" />
+    <polygon class="line" points="415,446 462,460 415,474" />
+    <!-- Center Tall Tower & Pointed Roof -->
+    <rect class="line" x="376" y="560" width="78" height="82" />
+    <polygon class="line" points="364,560 415,490 466,560" />
+    <!-- Main Castle Wall -->
+    <rect class="line" x="348" y="634" width="134" height="110" />
+    <!-- Arched Doorway -->
+    <path class="line" d="M 388 744 L 388 692 A 27 25 0 0 1 442 692 L 442 744 Z" />
+    <!-- Left Battlement Tower -->
+    <path class="line" d="M 272 744 L 272 604 L 292 604 L 292 620 L 304 620 L 304 604 L 324 604 L 324 620 L 336 620 L 336 604 L 354 604 L 354 744 Z" />
+    <!-- Right Battlement Tower -->
+    <path class="line" d="M 476 744 L 476 604 L 494 604 L 494 620 L 506 620 L 506 604 L 526 604 L 526 620 L 538 620 L 538 604 L 558 604 L 558 744 Z" />
+  </g>
+
+  <!-- Big Striped Beach Umbrella (Right Side) -->
+  <g id="beach-umbrella" transform="translate(1430, 345) rotate(-14)">
+    <!-- Pole -->
+    <rect class="line" x="-9" y="8" width="18" height="432" rx="6" />
+    <!-- Top Finial Knob -->
+    <circle class="line" cx="0" cy="-106" r="13" />
+    <!-- 4 Canopy Panels -->
+    <path class="line" d="M 0 -95 C -94 -90, -162 -44, -172 18 Q -130 2, -88 18 C -76 -36, -42 -78, 0 -95 Z" />
+    <path class="line" d="M 0 -95 C -42 -78, -76 -36, -88 18 Q -44 2, 0 18 L 0 -95 Z" />
+    <path class="line" d="M 0 -95 L 0 18 Q 44 2, 88 18 C 76 -36, 42 -78, 0 -95 Z" />
+    <path class="line" d="M 0 -95 C 42 -78, 76 -36, 88 18 Q 130 2, 172 18 C 162 -44, 94 -90, 0 -95 Z" />
+  </g>
+
+  <!-- Beach Ball (4 panels + center dot) -->
+  <g id="beach-ball" transform="translate(1356, 742) rotate(-18)">
+    <path class="line" d="M 0 0 L 60 0 A 60 60 0 0 1 0 60 Z" />
+    <path class="line" d="M 0 0 L 0 60 A 60 60 0 0 1 -60 0 Z" />
+    <path class="line" d="M 0 0 L -60 0 A 60 60 0 0 1 0 -60 Z" />
+    <path class="line" d="M 0 0 L 0 -60 A 60 60 0 0 1 60 0 Z" />
+    <circle class="line" cx="0" cy="0" r="16" />
+  </g>
+
+  <!-- Cute Baby Sea Turtle -->
+  <g id="sea-turtle">
+    <!-- Tiny Tail -->
+    <path class="line" d="M 714 770 C 694 770, 688 782, 708 784 Z" />
+    <!-- Back & Front Flippers -->
+    <path class="line" d="M 744 778 C 722 786, 702 798, 710 812 C 726 818, 754 804, 764 782 Z" />
+    <path class="line" d="M 818 778 C 838 786, 860 798, 852 812 C 836 820, 806 804, 796 782 Z" />
+    <!-- Head -->
+    <path class="line" d="M 840 766 C 846 740, 870 724, 894 730 C 914 736, 918 760, 904 776 C 888 788, 862 786, 840 780 Z" />
+    <!-- Eye & Smile -->
+    <circle class="ink" cx="888" cy="748" r="6" />
+    <path class="open-line" d="M 884 768 Q 894 774, 902 764" />
+    <!-- Shell (3 clickable panels + rim) -->
+    <path class="line" d="M 714 772 C 714 734, 738 716, 760 714 C 752 736, 750 756, 752 772 Z" />
+    <path class="line" d="M 760 714 C 774 710, 788 710, 800 714 C 808 736, 810 756, 808 772 L 752 772 C 750 756, 752 736, 760 714 Z" />
+    <path class="line" d="M 800 714 C 822 716, 846 734, 846 772 L 808 772 C 810 756, 808 736, 800 714 Z" />
+    <path class="line" d="M 704 772 L 856 772 C 856 786, 704 786, 704 772 Z" />
+  </g>
+
+  <!-- Smiling Princess Holding Beach Bucket -->
+  <g id="princess">
+    <!-- Long Wavy Hair -->
+    <path class="line" d="M 974 345
+      C 980 296, 1022 280, 1070 282
+      C 1134 284, 1176 312, 1176 376
+      C 1176 392, 1208 402, 1206 428
+      C 1204 446, 1192 454, 1194 462
+      C 1216 476, 1216 512, 1186 520
+      C 1170 524, 1150 522, 1140 512
+      L 988 506
+      C 954 494, 946 458, 964 438
+      C 968 430, 952 418, 950 398
+      C 948 378, 972 368, 974 345 Z" />
+
+    <!-- Waving Left Arm -->
+    <path class="line" d="M 988 510
+      C 942 500, 906 474, 882 444
+      C 872 430, 888 416, 902 428
+      L 912 438
+      C 910 426, 924 424, 926 440
+      C 926 454, 952 476, 994 486 Z" />
+
+    <!-- Beach Bucket (held by right hand) -->
+    <path class="open-line" d="M 1196 654 C 1196 616, 1244 616, 1244 654" />
+    <path class="line" d="M 1190 658 L 1250 658 L 1242 722 L 1198 722 Z" />
+    <rect class="line" x="1184" y="648" width="72" height="16" rx="7" />
+
+    <!-- Right Arm Holding Bucket Handle -->
+    <path class="line" d="M 1138 524
+      C 1174 548, 1206 584, 1222 612
+      C 1230 626, 1214 640, 1202 628
+      C 1184 606, 1156 572, 1126 544 Z" />
+
+    <!-- Ball Gown Skirt (3 fillable panels) -->
+    <path class="line" d="M 1022 558 C 960 598, 924 688, 918 772 Q 962 790, 1004 796 C 1012 706, 1034 624, 1056 574 Z" />
+    <path class="line" d="M 1108 558 C 1170 598, 1206 688, 1212 772 Q 1168 790, 1118 796 C 1110 706, 1088 624, 1068 574 Z" />
+    <path class="line" d="M 1056 574 C 1034 624, 1012 706, 1004 796 Q 1062 806, 1118 796 C 1110 706, 1088 624, 1068 574 Z" />
+
+    <!-- Dress Bodice -->
+    <path class="line" d="M 1030 476 L 1100 476 L 1108 558 L 1062 576 L 1022 558 Z" />
+
+    <!-- Puff Sleeves -->
+    <ellipse class="line" cx="1004" cy="498" rx="33" ry="38" transform="rotate(-12 1004 498)" />
+    <ellipse class="line" cx="1130" cy="504" rx="35" ry="38" transform="rotate(10 1130 504)" />
+
+    <!-- Neck -->
+    <path class="line" d="M 1046 462 L 1046 482 A 19 16 0 0 0 1084 482 L 1084 462 Z" />
+
+    <!-- Face -->
+    <path class="line" d="M 994 366
+      C 1022 366, 1050 352, 1066 328
+      C 1080 356, 1114 378, 1142 386
+      C 1142 434, 1108 468, 1066 466
+      C 1022 464, 992 428, 994 366 Z" />
+
+    <!-- Eyes & Smile -->
+    <ellipse class="ink" cx="1030" cy="396" rx="8" ry="10.5" />
+    <ellipse class="ink" cx="1095" cy="400" rx="8" ry="10.5" />
+    <path class="open-line" d="M 1042 426 Q 1060 444, 1078 428" />
+
+    <!-- Tiara / Crown -->
+    <path class="line" d="M 1040 306 L 1034 258 L 1056 276 L 1074 248 L 1090 278 L 1112 264 L 1102 308 Q 1070 314, 1040 306 Z" />
+  </g>
+
+  <!-- Foreground Starfish & Seashell -->
+  <g id="beach-treasures">
+    <!-- Left Starfish -->
+    <path class="line" transform="translate(168, 818) rotate(-10)" d="M 0 -58
+      C 10 -58, 16 -24, 24 -18
+      C 32 -12, 60 -16, 62 -6
+      C 64 4, 34 16, 30 24
+      C 26 32, 42 56, 32 62
+      C 22 68, 8 42, 0 42
+      C -8 42, -22 68, -32 62
+      C -42 56, -26 32, -30 24
+      C -34 16, -64 4, -62 -6
+      C -60 -16, -32 -12, -24 -18
+      C -16 -24, -10 -58, 0 -58 Z" />
+
+    <!-- Center-Left Scallop Shell -->
+    <g transform="translate(422, 822) rotate(8)">
+      <path class="line" d="M -22 26 L 22 26 L 16 44 L -16 44 Z" />
+      <path class="line" d="M -22 26
+        C -60 12, -62 -26, -38 -36
+        C -34 -50, -14 -54, 0 -46
+        C 14 -54, 34 -50, 38 -36
+        C 62 -26, 60 12, 22 26 Z" />
+      <line class="open-line" x1="0" y1="24" x2="0" y2="-36" />
+      <line class="open-line" x1="-8" y1="24" x2="-28" y2="-24" />
+      <line class="open-line" x1="8" y1="24" x2="28" y2="-24" />
+    </g>
+
+    <!-- Right Starfish -->
+    <path class="line" transform="translate(1488, 822) rotate(14) scale(0.92)" d="M 0 -58
+      C 10 -58, 16 -24, 24 -18
+      C 32 -12, 60 -16, 62 -6
+      C 64 4, 34 16, 30 24
+      C 26 32, 42 56, 32 62
+      C 22 68, 8 42, 0 42
+      C -8 42, -22 68, -32 62
+      C -42 56, -26 32, -30 24
+      C -34 16, -64 4, -62 -6
+      C -60 -16, -32 -12, -24 -18
+      C -16 -24, -10 -58, 0 -58 Z" />
+  </g>
+</svg>

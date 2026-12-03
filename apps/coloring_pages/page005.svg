@@ -1,0 +1,363 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" style="background:#ffffff; display:block;">
+  <defs>
+    <style>
+      .line {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ink {
+        fill: #000000;
+        stroke: none;
+      }
+      .open-line {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff" />
+
+  
+  <g id="sun" transform="translate(415, 118)">
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(0)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(45)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(90)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(135)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(180)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(225)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(270)" />
+    <path class="line" d="M -13 -64 Q 0 -102, 13 -64 Q 0 -56, -13 -64 Z" transform="rotate(315)" />
+    <circle class="line" cx="0" cy="0" r="50" />
+  </g>
+
+  
+  <g id="clouds">
+    <path class="line" d="M 690 190
+      C 650 196, 638 150, 672 134
+      C 668 100, 706 88, 730 104
+      C 746 68, 800 70, 812 106
+      C 846 94, 878 120, 866 150
+      C 898 164, 884 210, 846 202
+      C 828 220, 790 220, 770 202
+      C 746 220, 706 216, 690 190 Z" />
+    <path class="line" d="M 1036 168
+      C 994 174, 984 126, 1020 112
+      C 1016 78, 1054 64, 1082 80
+      C 1102 44, 1164 46, 1178 86
+      C 1218 78, 1240 112, 1216 140
+      C 1240 166, 1210 200, 1178 184
+      C 1156 204, 1118 204, 1096 186
+      C 1072 202, 1048 194, 1036 168 Z" />
+  </g>
+
+  
+  <g id="hills">
+    <path class="line" d="M -10 426 Q 270 310, 650 434 L 650 530 L -10 530 Z" />
+    <path class="line" d="M 560 442 Q 960 280, 1610 416 L 1610 530 L 560 530 Z" />
+  </g>
+
+  
+  <g id="waterfall">
+    
+    <path class="line" d="M 650 518 C 646 410, 690 342, 766 346 L 766 518 Z" />
+    <path class="line" d="M 884 346 C 958 344, 1002 410, 998 518 L 884 518 Z" />
+    
+    <path class="line" d="M 764 352 Q 784 344, 804 352 L 798 525 L 754 525 Z" />
+    <path class="line" d="M 804 352 Q 825 344, 846 352 L 852 525 L 798 525 Z" />
+    <path class="line" d="M 846 352 Q 866 344, 886 352 L 896 525 L 852 525 Z" />
+  </g>
+
+  
+  <path class="line" d="M -10 492 Q 380 462, 760 496 Q 1180 518, 1610 486 L 1610 910 L -10 910 Z" />
+
+  
+  <g id="pond">
+    <path class="line" d="M 744 524
+      C 630 554, 548 612, 554 686
+      C 560 762, 712 806, 916 802
+      C 1118 798, 1286 756, 1292 674
+      C 1298 594, 1172 536, 904 524 Z" />
+    
+    <path class="line" d="M 738 536
+      C 722 524, 732 498, 756 504
+      C 766 482, 802 480, 816 500
+      C 834 480, 872 484, 880 506
+      C 908 500, 922 526, 902 538
+      C 884 552, 764 552, 738 536 Z" />
+  </g>
+
+  
+  <g id="lily-pad">
+    <path class="line" d="M 656 716 L 606 728 A 66 30 0 1 0 606 704 Z" />
+    
+    <path class="line" d="M 664 706 C 632 696, 616 672, 624 654 C 646 660, 662 678, 664 706 Z" />
+    <path class="line" d="M 668 706 C 700 696, 716 672, 708 654 C 686 660, 670 678, 668 706 Z" />
+    <path class="line" d="M 666 708 C 644 682, 646 650, 666 634 C 686 650, 688 682, 666 708 Z" />
+  </g>
+
+  
+  <g id="bushes">
+    <path class="line" d="M 118 674
+      C 106 642, 142 626, 162 642
+      C 168 610, 210 604, 228 628
+      C 250 612, 286 630, 278 660
+      C 298 668, 290 694, 264 696
+      L 128 696 C 110 692, 110 682, 118 674 Z" />
+    <path class="line" d="M 1296 686
+      C 1288 652, 1324 636, 1346 652
+      C 1358 616, 1404 610, 1424 638
+      C 1446 618, 1488 630, 1494 660
+      C 1518 654, 1540 676, 1530 704
+      L 1302 704 Z" />
+  </g>
+
+  
+  <g id="left-tree">
+    
+    <path class="open-line" d="M 218 294 Q 204 378, 228 456" />
+    <path class="line" d="M 212 356 C 184 352, 166 336, 166 320 C 190 320, 208 336, 212 356 Z" />
+    <path class="line" d="M 218 412 C 244 406, 264 390, 266 372 C 240 374, 222 390, 218 412 Z" />
+    <path class="line" d="M 228 456 C 204 468, 198 490, 212 504 C 232 496, 240 476, 228 456 Z" />
+    
+    <path class="line" d="M 32 720 L 40 315 L 88 315 L 88 365 L 128 315 L 146 332 L 94 405 L 108 720 Z" />
+    
+    <path class="line" d="M 52 292
+      C 18 334, -36 318, -32 260
+      C -68 232, -52 174, -18 164
+      C -38 114, 10 56, 52 74
+      C 84 18, 174 28, 182 98
+      C 238 92, 266 150, 234 188
+      C 284 216, 276 284, 224 294
+      C 234 342, 168 370, 128 320
+      C 104 344, 68 330, 52 292 Z" />
+  </g>
+
+  
+  <g id="right-tree">
+    
+    <path class="open-line" d="M 1432 394 Q 1448 474, 1424 544" />
+    <path class="line" d="M 1438 454 C 1466 448, 1484 434, 1486 416 C 1462 418, 1444 432, 1438 454 Z" />
+    <path class="line" d="M 1432 504 C 1404 498, 1386 484, 1384 468 C 1408 468, 1426 482, 1432 504 Z" />
+    
+    <path class="line" d="M 1506 720 L 1510 315 L 1558 315 L 1564 720 Z" />
+    
+    <path class="line" d="M 1524 360 L 1168 368 C 1152 368, 1152 394, 1168 394 L 1524 396 Z" />
+    
+    <path class="line" d="M 1162 376 C 1126 356, 1106 332, 1110 308 C 1138 314, 1158 342, 1162 376 Z" />
+    <path class="line" d="M 1162 384 C 1122 384, 1094 398, 1088 422 C 1118 426, 1148 410, 1162 384 Z" />
+    
+    <path class="line" d="M 1474 318
+      C 1432 366, 1372 336, 1388 288
+      C 1334 278, 1330 206, 1378 186
+      C 1350 146, 1384 96, 1426 108
+      C 1440 42, 1520 30, 1552 84
+      C 1586 50, 1650 64, 1646 130
+      C 1674 180, 1648 275, 1602 308
+      C 1578 338, 1548 320, 1540 304
+      C 1518 338, 1486 336, 1474 318 Z" />
+  </g>
+
+  
+  <g id="toucan">
+    
+    <path class="line" d="M 1326 350 L 1396 430 C 1384 444, 1366 444, 1354 432 L 1310 360 Z" />
+    <path class="line" d="M 1312 356 L 1368 446 C 1352 458, 1332 454, 1322 440 L 1292 368 Z" />
+    
+    <path class="line" d="M 1244 252
+      C 1252 212, 1310 212, 1328 248
+      C 1358 286, 1360 346, 1330 370
+      C 1296 388, 1242 372, 1236 330
+      C 1232 298, 1238 274, 1244 252 Z" />
+    
+    <path class="line" d="M 1244 252
+      C 1254 226, 1292 228, 1296 262
+      C 1298 296, 1288 332, 1266 346
+      C 1244 338, 1234 316, 1236 290
+      C 1238 272, 1240 262, 1244 252 Z" />
+    
+    <path class="line" d="M 1288 286
+      C 1328 282, 1354 318, 1344 358
+      C 1320 368, 1290 348, 1284 316
+      C 1282 302, 1284 292, 1288 286 Z" />
+    
+    <path class="line" d="M 1246 234 C 1232 230, 1216 230, 1202 234 L 1204 282 C 1218 284, 1232 284, 1244 282 Z" />
+    <path class="line" d="M 1202 234 C 1184 236, 1168 242, 1154 250 L 1160 282 C 1174 282, 1188 282, 1204 282 Z" />
+    <path class="line" d="M 1154 250 C 1134 260, 1120 274, 1116 292 C 1132 292, 1146 286, 1160 282 Z" />
+    
+    <circle class="line" cx="1268" cy="256" r="15" />
+    <circle class="ink" cx="1265" cy="256" r="6.5" />
+    
+    <ellipse class="line" cx="1262" cy="372" rx="14" ry="10" />
+    <ellipse class="line" cx="1298" cy="372" rx="14" ry="10" />
+  </g>
+
+  
+  <g id="hippo">
+    
+    <path class="line" d="M 1144 636 C 1170 622, 1184 638, 1174 654 C 1164 662, 1150 656, 1144 650 Z" />
+    
+    <path class="line" d="M 885 696
+      C 885 574, 976 536, 1058 550
+      C 1124 562, 1154 622, 1148 696
+      Q 1016 718, 885 696 Z" />
+    
+    <ellipse class="line" cx="832" cy="526" rx="18" ry="24" transform="rotate(-16 832 526)" />
+    <ellipse class="line" cx="832" cy="528" rx="9" ry="13" transform="rotate(-16 832 528)" />
+    <ellipse class="line" cx="918" cy="526" rx="18" ry="24" transform="rotate(16 918 526)" />
+    <ellipse class="line" cx="918" cy="528" rx="9" ry="13" transform="rotate(16 918 528)" />
+    
+    <path class="line" d="M 812 606
+      C 804 542, 842 518, 876 518
+      C 912 518, 948 544, 942 606
+      C 938 648, 816 648, 812 606 Z" />
+    
+    <path class="line" d="M 786 648
+      C 786 602, 824 590, 868 590
+      C 912 590, 950 604, 950 648
+      C 950 694, 912 710, 868 710
+      C 824 710, 786 694, 786 648 Z" />
+    
+    <ellipse class="ink" cx="848" cy="562" rx="7.5" ry="9.5" />
+    <ellipse class="ink" cx="902" cy="562" rx="7.5" ry="9.5" />
+    <ellipse class="ink" cx="834" cy="628" rx="8.5" ry="5.5" transform="rotate(-15 834 628)" />
+    <ellipse class="ink" cx="902" cy="628" rx="8.5" ry="5.5" transform="rotate(15 902 628)" />
+    <path class="line" d="M 836 672 L 836 690 Q 846 696, 856 690 L 856 678 Z" />
+    <path class="line" d="M 880 678 L 880 690 Q 890 696, 900 690 L 900 672 Z" />
+    <path class="open-line" d="M 820 666 Q 868 692, 916 666" />
+    
+    <path class="open-line" d="M 796 726 Q 870 742, 944 726" />
+    <path class="open-line" d="M 974 722 Q 1054 738, 1140 720" />
+  </g>
+
+  
+  <g id="monkey">
+    
+    <path class="line" d="M 342 696
+      C 260 708, 204 676, 204 620
+      C 204 572, 254 558, 280 586
+      C 296 604, 284 634, 262 628
+      C 248 624, 248 608, 260 608
+      C 268 608, 268 596, 260 592
+      C 244 584, 226 598, 226 620
+      C 226 658, 268 684, 342 674 Z" />
+    
+    <path class="line" d="M 340 612
+      C 298 598, 274 568, 260 534
+      C 254 518, 270 508, 282 520
+      L 288 528
+      C 288 514, 304 516, 304 532
+      C 306 552, 324 574, 350 586 Z" />
+    
+    <path class="line" d="M 474 544 L 468 526 L 484 526 L 486 544 Z" />
+    <path class="line" d="M 474 540
+      C 528 558, 544 624, 494 666
+      C 480 676, 464 664, 472 648
+      C 502 616, 498 574, 468 554
+      C 460 548, 464 536, 474 540 Z" />
+    
+    <path class="line" d="M 434 592
+      C 460 594, 480 594, 496 594
+      C 512 594, 512 622, 494 622
+      C 474 622, 452 622, 434 618 Z" />
+    
+    <path class="line" d="M 332 615
+      C 314 665, 326 734, 385 734
+      C 444 734, 456 665, 438 615
+      C 428 585, 342 585, 332 615 Z" />
+    <ellipse class="line" cx="385" cy="662" rx="40" ry="48" />
+    
+    <ellipse class="line" cx="332" cy="726" rx="34" ry="22" transform="rotate(-14 332 726)" />
+    <ellipse class="line" cx="438" cy="726" rx="34" ry="22" transform="rotate(14 438 726)" />
+    
+    <circle class="line" cx="308" cy="494" r="30" />
+    <circle class="line" cx="308" cy="494" r="16" />
+    <circle class="line" cx="462" cy="494" r="30" />
+    <circle class="line" cx="462" cy="494" r="16" />
+    
+    <path class="line" d="M 366 432 C 362 404, 386 396, 392 414 C 402 396, 420 412, 404 432 Z" />
+    
+    <path class="line" d="M 314 502
+      C 314 446, 346 426, 385 426
+      C 424 426, 456 446, 456 502
+      C 456 556, 424 584, 385 584
+      C 346 584, 314 556, 314 502 Z" />
+    <path class="line" d="M 326 520
+      C 324 494, 336 462, 360 462
+      C 374 462, 382 472, 385 480
+      C 388 472, 396 462, 410 462
+      C 434 462, 446 494, 444 520
+      C 446 556, 422 576, 385 576
+      C 348 576, 324 556, 326 520 Z" />
+    
+    <ellipse class="ink" cx="362" cy="498" rx="7.5" ry="9.5" />
+    <ellipse class="ink" cx="408" cy="498" rx="7.5" ry="9.5" />
+    <circle class="ink" cx="379" cy="524" r="3.5" />
+    <circle class="ink" cx="391" cy="524" r="3.5" />
+    <path class="open-line" d="M 358 540 Q 385 562, 412 540" />
+  </g>
+
+  
+  <g id="stones">
+    <ellipse class="line" cx="526" cy="842" rx="54" ry="22" />
+    <ellipse class="line" cx="634" cy="862" rx="42" ry="18" />
+    <ellipse class="line" cx="1164" cy="848" rx="58" ry="23" />
+    <ellipse class="line" cx="1272" cy="864" rx="40" ry="17" />
+  </g>
+
+  
+  <g id="foreground-plants">
+    
+    <path class="line" d="M 150 910 C 90 854, 42 798, 22 736 C 84 746, 134 804, 150 910 Z" />
+    <path class="line" d="M 210 910 C 174 848, 178 784, 212 736 C 246 786, 250 848, 210 910 Z" />
+    <path class="line" d="M 262 910 C 282 850, 322 806, 374 794 C 368 848, 330 894, 262 910 Z" />
+
+    
+    <path class="line" d="M 1412 910 C 1368 852, 1330 806, 1280 792 C 1288 846, 1332 894, 1412 910 Z" />
+    <path class="line" d="M 1476 910 C 1446 842, 1456 774, 1496 724 C 1528 776, 1524 844, 1476 910 Z" />
+    <path class="line" d="M 1528 910 C 1544 844, 1574 790, 1612 764 L 1612 886 Z" />
+
+    
+    <g id="flower-1">
+      <path class="line" d="M 102 820 L 84 910 L 98 910 L 116 822 Z" />
+      <circle class="line" cx="130" cy="728" r="28" />
+      <circle class="line" cx="172" cy="770" r="28" />
+      <circle class="line" cx="144" cy="820" r="28" />
+      <circle class="line" cx="82" cy="808" r="28" />
+      <circle class="line" cx="78" cy="748" r="28" />
+      <circle class="line" cx="124" cy="776" r="30" />
+    </g>
+
+    
+    <g id="flower-2">
+      <path class="line" d="M 282 848 L 278 910 L 292 910 L 296 848 Z" />
+      <path class="line" d="M 258 788
+        C 260 762, 292 758, 302 778
+        C 324 766, 348 786, 340 806
+        C 364 816, 358 850, 332 850
+        C 340 876, 306 890, 292 868
+        C 274 886, 242 868, 250 846
+        C 226 836, 232 800, 258 788 Z" />
+      <circle class="line" cx="292" cy="824" r="24" />
+    </g>
+
+    
+    <g id="flower-3">
+      <path class="line" d="M 1492 814 L 1502 910 L 1516 910 L 1506 812 Z" />
+      <path class="line" d="M 1464 742
+        C 1462 714, 1500 708, 1510 734
+        C 1538 724, 1558 756, 1536 776
+        C 1550 802, 1520 826, 1498 810
+        C 1482 834, 1448 818, 1454 792
+        C 1428 782, 1436 746, 1464 742 Z" />
+      <circle class="line" cx="1490" cy="772" r="22" />
+    </g>
+  </g>
+</svg>

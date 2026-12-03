@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f0f9ff;
+    font-family: 'Noto Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #e0f2fe;
+    border-bottom: 3px solid #bae6fd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    flex-shrink: 0;
+  }
+
+  .grade-btn {
+    width: 180px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #0369a1;
+    cursor: pointer;
+  }
+  .grade-btn:active, .grade-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Math Display Area */
+  #math-display {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+  }
+
+  #question {
+    font-size: 56px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 40px;
+    max-width: 1400px;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  #input-area {
+    font-size: 90px;
+    font-weight: bold;
+    color: #2563eb;
+    background: #ffffff;
+    border: 4px solid #93c5fd;
+    border-radius: 16px;
+    min-width: 250px;
+    height: 120px;
+    padding: 0 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* Feedback Overlay */
+  #feedback-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #ffffff;
+    display: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <div class="grade-btn active" onclick="setGrade(1)" id="btn-g1">1st Grade</div>
+    <div class="grade-btn" onclick="setGrade(2)" id="btn-g2">2nd Grade</div>
+  </div>
+
+  <div id="math-display">
+    <div id="question">Loading...</div>
+    <div id="input-area"><span id="answer-text"></span><span class="blink">|</span></div>
+  </div>
+
+  <div id="feedback-overlay"></div>
+
+<script>
+  const gradeFiles = {
+    1: 'math_grade1.json',
+    2: 'math_grade2.json'
+  };
+
+  const gradeCache = {};
+  let currentGrade = 1;
+  let currentMath = null;
+  let userAnswer = "";
+  let isFeedbackShowing = false;
+
+  const questionEl = document.getElementById('question');
+  const answerTextEl = document.getElementById('answer-text');
+  const feedbackOverlay = document.getElementById('feedback-overlay');
+  const btnG1 = document.getElementById('btn-g1');
+  const btnG2 = document.getElementById('btn-g2');
+
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function evalBound(bound, scope) {
+    if (typeof bound === 'number') return bound;
+    let expr = String(bound);
+    const keys = Object.keys(scope).sort((a, b) => b.length - a.length);
+    for (const k of keys) {
+      expr = expr.replace(new RegExp(`\\b${k}\\b`, 'g'), scope[k]);
+    }
+    return Math.floor(Function(`"use strict"; return (${expr});`)());
+  }
+
+  function buildQuestionFromTemplate(tpl) {
+    const scope = {};
+    const varNames = Object.keys(tpl.vars || {});
+
+    for (const name of varNames) {
+      const spec = tpl.vars[name];
+      const minVal = evalBound(spec.min, scope);
+      const maxVal = evalBound(spec.max, scope);
+      const lo = Math.min(minVal, maxVal);
+      const hi = Math.max(minVal, maxVal);
+      scope[name] = r(lo, hi);
+    }
+
+    let qText = tpl.q;
+    let ansExpr = tpl.answer;
+    const sortedNames = [...varNames].sort((a, b) => b.length - a.length);
+
+    for (const name of sortedNames) {
+      const re = new RegExp(`\\b${name}\\b`, 'g');
+      qText = qText.replace(re, scope[name]);
+      ansExpr = ansExpr.replace(re, scope[name]);
+    }
+
+    const ansVal = Math.round(Function(`"use strict"; return (${ansExpr});`)());
+    return { q: qText, a: ansVal };
+  }
+
+  async function loadGradeTemplates(grade) {
+    if (gradeCache[grade]) return gradeCache[grade];
+    const resp = await fetch(gradeFiles[grade]);
+    const data = await resp.json();
+    gradeCache[grade] = data.templates || [];
+    return gradeCache[grade];
+  }
+
+  async function setGrade(grade) {
+    currentGrade = grade;
+    btnG1.className = grade === 1 ? 'grade-btn active' : 'grade-btn';
+    btnG2.className = grade === 2 ? 'grade-btn active' : 'grade-btn';
+    await generateQuestion();
+    window.focus();
+  }
+
+  async function generateQuestion() {
+    if (isFeedbackShowing) return;
+    userAnswer = "";
+    updateDisplay();
+
+    const templates = await loadGradeTemplates(currentGrade);
+    if (!templates.length) {
+      questionEl.textContent = "No questions found";
+      return;
+    }
+
+    const tpl = templates[r(0, templates.length - 1)];
+    currentMath = buildQuestionFromTemplate(tpl);
+    questionEl.textContent = currentMath.q;
+    window.focus();
+  }
+
+  function updateDisplay() {
+    answerTextEl.textContent = userAnswer;
+  }
+
+  function submitAnswer() {
+    if (!currentMath || isFeedbackShowing || userAnswer === "") return;
+
+    const numericUserAnswer = parseInt(userAnswer, 10);
+
+    if (numericUserAnswer === currentMath.a) {
+      showFeedback('correct');
+    } else if (!isNaN(numericUserAnswer)) {
+      showFeedback('incorrect');
+    }
+  }
+
+  function showFeedback(type) {
+    isFeedbackShowing = true;
+    const img = type === 'correct' ? 'correct.png' : 'incorrect.png';
+    feedbackOverlay.style.backgroundImage = `url('${img}')`;
+    feedbackOverlay.style.display = 'block';
+
+    setTimeout(() => {
+      feedbackOverlay.style.display = 'none';
+      isFeedbackShowing = false;
+      generateQuestion();
+    }, 3000);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (isFeedbackShowing) return;
+
+    const key = e.key;
+
+    if (key >= '0' && key <= '9') {
+      if (userAnswer.length < 6) {
+        userAnswer += key;
+        updateDisplay();
+      }
+    } else if (key === 'Backspace' || key === 'Delete') {
+      userAnswer = userAnswer.slice(0, -1);
+      updateDisplay();
+    } else if (key === 'Enter') {
+      submitAnswer();
+    }
+  });
+
+  setGrade(1);
+</script>
+</body>
+</html>

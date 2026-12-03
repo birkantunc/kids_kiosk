@@ -1,0 +1,375 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" style="background:#ffffff; display:block;">
+  <defs>
+    <style>
+      .line {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ink {
+        fill: #000000;
+        stroke: none;
+      }
+      .open-line {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff" />
+
+  <!-- Sun -->
+  <g id="sun" transform="translate(390, 134)">
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(0)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(45)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(90)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(135)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(180)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(225)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(270)" />
+    <path class="line" d="M -14 -72 Q 0 -116, 14 -72 Q 0 -64, -14 -72 Z" transform="rotate(315)" />
+    <circle class="line" cx="0" cy="0" r="58" />
+  </g>
+
+  <!-- Clouds -->
+  <g id="clouds">
+    <!-- Left-Center Cloud -->
+    <path class="line" d="M 632 198
+      C 590 204, 578 156, 614 140
+      C 610 106, 648 92, 674 108
+      C 692 70, 748 72, 760 110
+      C 796 98, 828 124, 816 156
+      C 850 172, 834 218, 796 210
+      C 776 228, 736 228, 716 210
+      C 690 228, 648 224, 632 198 Z" />
+    <!-- Right-Center Cloud -->
+    <path class="line" d="M 1094 182
+      C 1048 188, 1038 136, 1076 122
+      C 1072 86, 1114 70, 1142 88
+      C 1164 48, 1230 50, 1244 92
+      C 1286 84, 1310 122, 1284 150
+      C 1310 178, 1278 214, 1244 198
+      C 1222 220, 1180 220, 1158 200
+      C 1134 218, 1106 208, 1094 182 Z" />
+  </g>
+
+  <!-- Background Hills -->
+  <g id="hills">
+    <path class="line" d="M -10 448 Q 280 330, 680 445 L 680 560 L -10 560 Z" />
+    <path class="line" d="M 480 465 Q 1020 315, 1610 430 L 1610 560 L 480 560 Z" />
+  </g>
+
+  <!-- Midground Meadow -->
+  <g id="meadow">
+    <path class="line" d="M -10 505 Q 780 455, 1610 505 L 1610 910 L -10 910 Z" />
+  </g>
+
+  <!-- Winding Garden Path -->
+  <g id="garden-path">
+    <path class="line" d="M 450 565
+      C 590 585, 760 635, 1020 658
+      C 1240 678, 1450 715, 1610 755
+      L 1610 910 L 380 910
+      C 330 815, 315 690, 355 595 Z" />
+  </g>
+
+  <!-- Left Tree -->
+  <g id="left-tree">
+    <path class="line" d="M 28 655 L 36 310 L 84 310 L 84 362 L 122 312 L 140 328 L 90 400 L 104 655 Z" />
+    <path class="line" d="M 48 290
+      C 14 332, -38 316, -34 258
+      C -70 230, -54 172, -20 162
+      C -40 112, 8 54, 50 72
+      C 82 16, 170 26, 178 96
+      C 234 90, 260 148, 228 186
+      C 276 214, 268 282, 218 292
+      C 228 340, 162 368, 124 318
+      C 100 342, 64 328, 48 290 Z" />
+  </g>
+
+  <!-- Right Tree -->
+  <g id="right-tree">
+    <path class="line" d="M 1506 615 L 1510 412 L 1452 330 L 1470 316 L 1512 374 L 1512 315 L 1554 315 L 1560 615 Z" />
+    <path class="line" d="M 1472 318
+      C 1430 366, 1370 336, 1386 288
+      C 1332 278, 1328 206, 1376 186
+      C 1348 146, 1382 96, 1424 108
+      C 1438 42, 1518 30, 1550 84
+      C 1584 50, 1648 64, 1644 130
+      C 1672 180, 1646 275, 1600 308
+      C 1576 338, 1546 320, 1538 304
+      C 1516 338, 1484 336, 1472 318 Z" />
+  </g>
+
+  <!-- Royal Fairy-Tale Carriage -->
+  <g id="carriage">
+    <!-- Hitch & Driver Step -->
+    <path class="line" d="M 498 518 C 538 518, 562 496, 566 472 C 584 474, 586 502, 568 526 C 550 548, 524 556, 496 554 Z" />
+
+    <!-- Crown Finial on Roof -->
+    <path class="line" d="M 358 360 L 352 318 L 374 334 L 390 308 L 406 334 L 428 318 L 422 360 Z" />
+
+    <!-- Roof Cap -->
+    <path class="line" d="M 278 412 C 306 346, 474 346, 502 412 Z" />
+
+    <!-- Coach Body (3 separate panels) -->
+    <path class="line" d="M 278 412 C 242 456, 250 534, 298 566 L 348 566 C 330 516, 330 458, 346 412 Z" />
+    <path class="line" d="M 502 412 C 538 456, 530 534, 482 566 L 432 566 C 450 516, 450 458, 434 412 Z" />
+    <path class="line" d="M 346 412 L 434 412 C 450 458, 450 516, 432 566 L 348 566 C 330 516, 330 458, 346 412 Z" />
+
+    <!-- Coach Window -->
+    <path class="line" d="M 364 494 L 364 452 A 26 24 0 0 1 416 452 L 416 494 Z" />
+    <circle class="ink" cx="416" cy="516" r="5" />
+
+    <!-- Undercarriage Frame -->
+    <rect class="line" x="292" y="564" width="196" height="18" rx="9" />
+
+    <!-- Left Wheel -->
+    <g transform="translate(314, 582)">
+      <circle class="line" cx="0" cy="0" r="52" />
+      <circle class="line" cx="0" cy="0" r="35" />
+      <line class="open-line" x1="-35" y1="0" x2="35" y2="0" />
+      <line class="open-line" x1="0" y1="-35" x2="0" y2="35" />
+      <circle class="line" cx="0" cy="0" r="14" />
+    </g>
+
+    <!-- Right Wheel -->
+    <g transform="translate(468, 582)">
+      <circle class="line" cx="0" cy="0" r="52" />
+      <circle class="line" cx="0" cy="0" r="35" />
+      <line class="open-line" x1="-35" y1="0" x2="35" y2="0" />
+      <line class="open-line" x1="0" y1="-35" x2="0" y2="35" />
+      <circle class="line" cx="0" cy="0" r="14" />
+    </g>
+  </g>
+
+  <!-- Cute Bushes Behind Foreground -->
+  <g id="bushes">
+    <path class="line" d="M 122 695
+      C 110 662, 146 644, 166 660
+      C 172 628, 214 622, 232 646
+      C 254 630, 290 648, 282 678
+      C 304 686, 296 716, 268 718
+      L 132 718 C 114 714, 114 704, 122 695 Z" />
+    <path class="line" d="M 1318 696
+      C 1310 662, 1346 646, 1368 662
+      C 1380 626, 1426 620, 1446 648
+      C 1468 628, 1510 640, 1516 670
+      C 1542 664, 1564 686, 1554 714
+      L 1324 714 Z" />
+  </g>
+
+  <!-- Butterflies -->
+  <g id="butterflies">
+    <!-- Butterfly 1 (Center-Left Sky) -->
+    <g transform="translate(748, 326) rotate(-14)">
+      <path class="line" d="M -6 -6 C -64 -58, -82 8, -10 10 Z" />
+      <path class="line" d="M 6 -6 C 64 -58, 82 8, 10 10 Z" />
+      <path class="line" d="M -8 10 C -54 18, -46 64, -6 34 Z" />
+      <path class="line" d="M 8 10 C 54 18, 46 64, 6 34 Z" />
+      <path class="open-line" d="M -4 -36 C -14 -56, -28 -58, -32 -48" />
+      <path class="open-line" d="M 4 -36 C 14 -56, 28 -58, 32 -48" />
+      <rect class="line" x="-9" y="-22" width="18" height="62" rx="9" />
+      <circle class="line" cx="0" cy="-28" r="12" />
+    </g>
+
+    <!-- Butterfly 2 (Right Side) -->
+    <g transform="translate(1364, 444) rotate(12) scale(0.88)">
+      <path class="line" d="M -6 -6 C -64 -58, -82 8, -10 10 Z" />
+      <path class="line" d="M 6 -6 C 64 -58, 82 8, 10 10 Z" />
+      <path class="line" d="M -8 10 C -54 18, -46 64, -6 34 Z" />
+      <path class="line" d="M 8 10 C 54 18, 46 64, 6 34 Z" />
+      <path class="open-line" d="M -4 -36 C -14 -56, -28 -58, -32 -48" />
+      <path class="open-line" d="M 4 -36 C 14 -56, 28 -58, 32 -48" />
+      <rect class="line" x="-9" y="-22" width="18" height="62" rx="9" />
+      <circle class="line" cx="0" cy="-28" r="12" />
+    </g>
+  </g>
+
+  <!-- Friendly Cute Unicorn -->
+  <g id="unicorn">
+    <!-- Flowing Tail -->
+    <path class="line" d="M 622 642
+      C 574 624, 536 658, 548 698
+      C 534 720, 560 756, 594 744
+      C 614 736, 620 710, 624 686 Z" />
+
+    <!-- Far-Side Legs -->
+    <path class="line" d="M 664 708 L 698 708 L 694 790 L 660 790 Z" />
+    <path class="line" d="M 661 768 L 695 768 L 694 790 L 660 790 Z" />
+    <path class="line" d="M 744 708 L 778 708 L 782 790 L 748 790 Z" />
+    <path class="line" d="M 747 768 L 781 768 L 782 790 L 748 790 Z" />
+
+    <!-- Neck Mane -->
+    <path class="line" d="M 782 510
+      C 744 508, 728 538, 742 558
+      C 716 566, 712 600, 738 616
+      C 722 630, 738 656, 762 646
+      L 794 558 Z" />
+
+    <!-- Plump Body & Neck -->
+    <path class="line" d="M 616 672
+      C 614 626, 668 612, 742 622
+      C 754 584, 766 552, 780 530
+      L 826 564
+      C 816 594, 810 622, 816 654
+      C 824 698, 796 732, 742 732
+      L 668 732
+      C 630 732, 616 708, 616 672 Z" />
+
+    <!-- Near-Side Hind Leg & Hoof -->
+    <path class="line" d="M 624 696 L 662 696 L 658 804 L 620 804 Z" />
+    <path class="line" d="M 621 780 L 659 780 L 658 804 L 620 804 Z" />
+
+    <!-- Near-Side Front Leg & Hoof -->
+    <path class="line" d="M 772 696 L 810 696 L 814 804 L 776 804 Z" />
+    <path class="line" d="M 775 780 L 813 780 L 814 804 L 776 804 Z" />
+
+    <!-- Unicorn Horn -->
+    <path class="line" d="M 836 502 L 896 428 L 864 514 Z" />
+    <line class="open-line" x1="850" y1="485" x2="872" y2="495" />
+    <line class="open-line" x1="866" y1="464" x2="882" y2="472" />
+
+    <!-- Cute Ear -->
+    <path class="line" d="M 784 508 C 778 474, 792 454, 804 462 C 814 470, 816 492, 812 506 Z" />
+
+    <!-- Unicorn Head -->
+    <path class="line" d="M 774 532
+      C 776 496, 822 486, 856 506
+      C 876 518, 902 528, 908 552
+      C 914 574, 892 594, 864 592
+      C 840 590, 824 598, 802 592
+      C 778 584, 772 558, 774 532 Z" />
+
+    <!-- Forehead Tuft -->
+    <path class="line" d="M 806 500 C 818 480, 846 488, 844 510 C 830 512, 814 508, 806 500 Z" />
+
+    <!-- Eye, Nostril & Smile -->
+    <ellipse class="ink" cx="848" cy="536" rx="7" ry="9" />
+    <circle class="ink" cx="892" cy="552" r="3.5" />
+    <path class="open-line" d="M 872 574 Q 888 584, 900 572" />
+  </g>
+
+  <!-- Smiling Princess Holding Magic Star Wand -->
+  <g id="princess">
+    <!-- Long Wavy Hair -->
+    <path class="line" d="M 1072 346
+      C 1078 296, 1120 280, 1168 282
+      C 1232 284, 1274 312, 1274 376
+      C 1274 392, 1306 402, 1304 428
+      C 1302 446, 1290 454, 1292 462
+      C 1314 476, 1314 512, 1284 520
+      C 1268 524, 1248 522, 1238 512
+      L 1086 506
+      C 1052 494, 1044 458, 1062 438
+      C 1066 430, 1050 418, 1048 398
+      C 1046 378, 1070 368, 1072 346 Z" />
+
+    <!-- Magic Wand Stick -->
+    <polygon class="line" points="1010,518 1022,514 992,380 980,384" />
+
+    <!-- Left Arm Holding Wand -->
+    <path class="line" d="M 1088 514
+      C 1054 522, 1030 526, 1006 514
+      C 992 508, 996 486, 1014 488
+      C 1034 490, 1058 492, 1090 488 Z" />
+
+    <!-- Magic Wand 5-Point Star -->
+    <polygon class="line" points="985,324 996,353 1027,354 1003,374 1011,404 985,387 959,404 967,374 943,354 974,353" />
+
+    <!-- Right Arm (at side) -->
+    <path class="line" d="M 1228 532
+      C 1250 562, 1260 598, 1254 618
+      C 1246 624, 1250 636, 1260 634
+      C 1260 644, 1276 650, 1284 638
+      C 1296 618, 1280 560, 1250 518 Z" />
+
+    <!-- Ball Gown Skirt (3 fillable panels) -->
+    <path class="line" d="M 1120 558 C 1058 598, 1022 688, 1016 774 Q 1060 792, 1102 798 C 1110 708, 1132 624, 1154 574 Z" />
+    <path class="line" d="M 1206 558 C 1268 598, 1304 688, 1310 774 Q 1266 792, 1216 798 C 1208 708, 1186 624, 1166 574 Z" />
+    <path class="line" d="M 1154 574 C 1132 624, 1110 708, 1102 798 Q 1160 808, 1216 798 C 1208 708, 1186 624, 1166 574 Z" />
+
+    <!-- Dress Bodice -->
+    <path class="line" d="M 1128 476 L 1198 476 L 1206 558 L 1160 576 L 1120 558 Z" />
+
+    <!-- Heart Detail on Bodice -->
+    <path class="line" d="M 1162 542
+      C 1140 526, 1136 504, 1150 500
+      C 1158 498, 1162 506, 1162 510
+      C 1162 506, 1166 498, 1174 500
+      C 1188 504, 1184 526, 1162 542 Z" />
+
+    <!-- Puff Sleeves -->
+    <ellipse class="line" cx="1102" cy="498" rx="33" ry="38" transform="rotate(-12 1102 498)" />
+    <ellipse class="line" cx="1228" cy="504" rx="35" ry="38" transform="rotate(10 1228 504)" />
+
+    <!-- Neck -->
+    <path class="line" d="M 1144 462 L 1144 482 A 19 16 0 0 0 1182 482 L 1182 462 Z" />
+
+    <!-- Face -->
+    <path class="line" d="M 1092 366
+      C 1120 366, 1148 352, 1164 328
+      C 1178 356, 1212 378, 1240 386
+      C 1240 434, 1206 468, 1164 466
+      C 1120 464, 1090 428, 1092 366 Z" />
+
+    <!-- Eyes & Smile -->
+    <ellipse class="ink" cx="1128" cy="396" rx="8" ry="10.5" />
+    <ellipse class="ink" cx="1193" cy="400" rx="8" ry="10.5" />
+    <path class="open-line" d="M 1140 426 Q 1158 444, 1176 428" />
+
+    <!-- Tiara / Crown -->
+    <path class="line" d="M 1138 306 L 1132 258 L 1154 276 L 1172 248 L 1188 278 L 1210 264 L 1200 308 Q 1168 314, 1138 306 Z" />
+  </g>
+
+  <!-- Simple Foreground Flowers -->
+  <g id="flowers">
+    <!-- Flower 1 (Bottom Far Left) -->
+    <g id="flower-1">
+      <path class="line" d="M 106 816 L 88 910 L 102 910 L 120 818 Z" />
+      <path class="line" d="M 90 906 C 46 894, 24 866, 28 836 C 60 840, 84 866, 90 906 Z" />
+      <circle class="line" cx="136" cy="722" r="30" />
+      <circle class="line" cx="180" cy="766" r="30" />
+      <circle class="line" cx="152" cy="818" r="30" />
+      <circle class="line" cx="86" cy="806" r="30" />
+      <circle class="line" cx="82" cy="744" r="30" />
+      <circle class="line" cx="130" cy="772" r="32" />
+    </g>
+
+    <!-- Flower 2 (Bottom Mid-Left) -->
+    <g id="flower-2">
+      <path class="line" d="M 294 824 L 290 910 L 304 910 L 308 824 Z" />
+      <path class="line" d="M 290 908 C 246 896, 222 874, 220 848 C 254 850, 280 870, 290 908 Z" />
+      <path class="line" d="M 306 908 C 318 872, 348 854, 382 860 C 376 890, 348 906, 306 908 Z" />
+      <path class="line" d="M 264 756
+        C 266 726, 302 722, 314 744
+        C 338 730, 366 754, 356 776
+        C 384 786, 376 824, 348 824
+        C 356 854, 318 870, 302 846
+        C 282 866, 246 846, 256 822
+        C 228 810, 234 770, 264 756 Z" />
+      <circle class="line" cx="303" cy="796" r="28" />
+    </g>
+
+    <!-- Flower 3 (Bottom Right) -->
+    <g id="flower-3">
+      <path class="line" d="M 1492 814 L 1502 910 L 1516 910 L 1506 812 Z" />
+      <path class="line" d="M 1498 908 C 1448 894, 1418 864, 1418 832 C 1456 836, 1488 866, 1498 908 Z" />
+      <path class="line" d="M 1518 908 C 1528 870, 1560 844, 1596 842 C 1592 878, 1562 904, 1518 908 Z" />
+      <path class="line" d="M 1464 742
+        C 1462 714, 1500 708, 1510 734
+        C 1538 724, 1558 756, 1536 776
+        C 1550 802, 1520 826, 1498 810
+        C 1482 834, 1448 818, 1454 792
+        C 1428 782, 1436 746, 1464 742 Z" />
+      <circle class="line" cx="1490" cy="772" r="22" />
+    </g>
+  </g>
+</svg>

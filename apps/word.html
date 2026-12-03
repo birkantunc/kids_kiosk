@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    width: 96px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: #0369a1;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .mode-btn:active {
+    transform: scale(0.92);
+  }
+  .mode-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Word Display Area */
+  #word-display {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 40px;
+    overflow: hidden;
+  }
+
+  #image-box {
+    width: 260px;
+    height: 260px;
+    background: #ffffff;
+    border: 4px solid #cbd5e1;
+    border-radius: 24px;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  #word-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+
+  #question {
+    font-size: 84px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    color: #0f172a;
+    min-width: 400px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  #input-area {
+    font-size: 76px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #2563eb;
+    background: #ffffff;
+    border: 4px solid #93c5fd;
+    border-radius: 16px;
+    min-width: 380px;
+    height: 112px;
+    padding: 0 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* Feedback Overlay */
+  #feedback-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #ffffff;
+    display: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <div class="mode-btn active" id="btn-m1" onclick="setMistakeCount(1)">1</div>
+    <div class="mode-btn" id="btn-m2" onclick="setMistakeCount(2)">2</div>
+  </div>
+
+  <div id="word-display">
+    <div id="image-box">
+      <img id="word-image" alt="">
+    </div>
+    <div id="question">...</div>
+    <div id="input-area"><span id="answer-text"></span><span class="blink">|</span></div>
+  </div>
+
+  <div id="feedback-overlay"></div>
+
+<script>
+  const WORDS_FILE = 'words.json';
+  const IMAGE_DIR = 'word_images';
+  const FEEDBACK_MS = 2000;
+  const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+
+  let wordsList = [];
+  let wordsSet = new Set();
+  let mistakeCount = 1;
+  let currentWord = '';
+  let displayedWord = '';
+  let userAnswer = '';
+  let isFeedbackShowing = false;
+  let isLoadingQuestion = false;
+  let loadToken = 0;
+
+  const wordImageEl = document.getElementById('word-image');
+  const questionEl = document.getElementById('question');
+  const answerTextEl = document.getElementById('answer-text');
+  const feedbackOverlay = document.getElementById('feedback-overlay');
+  const btnM1 = document.getElementById('btn-m1');
+  const btnM2 = document.getElementById('btn-m2');
+
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function checkImageExists(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    });
+  }
+
+  function pickDifferentLetter(origChar) {
+    let ch = origChar;
+    while (ch === origChar) {
+      ch = ALPHABET[r(0, ALPHABET.length - 1)];
+    }
+    return ch;
+  }
+
+  function makeMistakeWord(word, count) {
+    const numChanges = Math.min(count, word.length);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const chars = word.split('');
+      const indices = [];
+      while (indices.length < numChanges) {
+        const idx = r(0, chars.length - 1);
+        if (!indices.includes(idx)) indices.push(idx);
+      }
+      for (const idx of indices) {
+        chars[idx] = pickDifferentLetter(chars[idx]);
+      }
+      const mutated = chars.join('');
+      if (mutated !== word && !wordsSet.has(mutated)) {
+        return mutated;
+      }
+    }
+    const fallback = word.split('');
+    fallback[0] = pickDifferentLetter(fallback[0]);
+    return fallback.join('');
+  }
+
+  async function loadWords() {
+    try {
+      const resp = await fetch(WORDS_FILE);
+      const data = await resp.json();
+      const raw = Array.isArray(data) ? data : (data.words || []);
+
+      wordsList = raw
+        .map(entry => {
+          if (typeof entry === 'string') {
+            const w = entry.trim().toLowerCase();
+            return { word: w, image: `${IMAGE_DIR}/${w}.png` };
+          }
+          const w = String(entry.word || '').trim().toLowerCase();
+          const img = entry.image || `${IMAGE_DIR}/${w}.png`;
+          return { word: w, image: img };
+        })
+        .filter(item => item.word.length >= 4 && /^[a-z]+$/.test(item.word));
+
+      wordsSet = new Set(wordsList.map(item => item.word));
+      await generateQuestion();
+    } catch (e) {
+      questionEl.textContent = 'No words found';
+    }
+  }
+
+  function setMistakeCount(count) {
+    if (isFeedbackShowing) return;
+    mistakeCount = count;
+    btnM1.className = count === 1 ? 'mode-btn active' : 'mode-btn';
+    btnM2.className = count === 2 ? 'mode-btn active' : 'mode-btn';
+    if (wordsList.length) {
+      generateQuestion();
+    }
+    window.focus();
+  }
+
+  async function generateQuestion() {
+    if (isFeedbackShowing || !wordsList.length) return;
+
+    const myToken = ++loadToken;
+    isLoadingQuestion = true;
+    userAnswer = '';
+    updateDisplay();
+
+    while (wordsList.length > 0) {
+      let idx = r(0, wordsList.length - 1);
+      if (wordsList.length > 1 && wordsList[idx].word === currentWord) {
+        idx = (idx + 1) % wordsList.length;
+      }
+
+      const candidate = wordsList[idx];
+      const exists = await checkImageExists(candidate.image);
+
+      if (myToken !== loadToken) return;
+
+      if (exists) {
+        currentWord = candidate.word;
+        displayedWord = makeMistakeWord(currentWord, mistakeCount);
+        wordImageEl.src = candidate.image;
+        wordImageEl.style.display = 'block';
+        questionEl.textContent = displayedWord;
+        isLoadingQuestion = false;
+        window.focus();
+        return;
+      } else {
+        wordsList.splice(idx, 1);
+      }
+    }
+
+    wordImageEl.style.display = 'none';
+    questionEl.textContent = 'No valid images';
+    isLoadingQuestion = false;
+  }
+
+  function updateDisplay() {
+    answerTextEl.textContent = userAnswer;
+  }
+
+  function submitAnswer() {
+    if (!currentWord || isFeedbackShowing || isLoadingQuestion || userAnswer === '') return;
+
+    if (userAnswer.toLowerCase() === currentWord.toLowerCase()) {
+      showFeedback(true);
+    } else {
+      showFeedback(false);
+    }
+  }
+
+  function showFeedback(isCorrect) {
+    isFeedbackShowing = true;
+    const img = isCorrect ? 'correct.png' : 'incorrect.png';
+    feedbackOverlay.style.backgroundImage = `url('${img}')`;
+    feedbackOverlay.style.display = 'block';
+
+    setTimeout(() => {
+      feedbackOverlay.style.display = 'none';
+      isFeedbackShowing = false;
+      if (isCorrect) {
+        generateQuestion();
+      } else {
+        userAnswer = '';
+        updateDisplay();
+        window.focus();
+      }
+    }, FEEDBACK_MS);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (isFeedbackShowing || isLoadingQuestion) return;
+
+    const key = e.key;
+
+    if (/^[a-zA-Z]$/.test(key)) {
+      e.preventDefault();
+      if (userAnswer.length < Math.max(16, currentWord.length + 4)) {
+        userAnswer += key.toLowerCase();
+        updateDisplay();
+      }
+    } else if (key === 'Backspace' || key === 'Delete') {
+      e.preventDefault();
+      userAnswer = userAnswer.slice(0, -1);
+      updateDisplay();
+    } else if (key === 'Enter') {
+      e.preventDefault();
+      submitAnswer();
+    }
+  });
+
+  loadWords();
+  window.focus();
+</script>
+</body>
+</html>

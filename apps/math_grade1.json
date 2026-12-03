@@ -1,0 +1,125 @@
+{
+  "grade": 1,
+  "templates": [
+    {
+      "q": "X1 + X2 = ?",
+      "vars": {
+        "X1": { "min": 1, "max": 10 },
+        "X2": { "min": 1, "max": 9 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "X1 - X2 = ?",
+      "vars": {
+        "X1": { "min": 5, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "X1 - ? = X2",
+      "vars": {
+        "X1": { "min": 6, "max": 12 },
+        "X2": { "min": 1, "max": "X1 - 1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "X1 + ? = X2",
+      "vars": {
+        "X1": { "min": 1, "max": 8 },
+        "X2": { "min": "X1 + 1", "max": 15 }
+      },
+      "answer": "X2 - X1"
+    },
+    {
+      "q": "? + X1 = X2",
+      "vars": {
+        "X1": { "min": 1, "max": 7 },
+        "X2": { "min": "X1 + 1", "max": 14 }
+      },
+      "answer": "X2 - X1"
+    },
+    {
+      "q": "Mary has X1 apples, she eats X2 of them. How many are left?",
+      "vars": {
+        "X1": { "min": 4, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "Bushra finds X1 shiny stars, then finds X2 more. How many stars now?",
+      "vars": {
+        "X1": { "min": 1, "max": 8 },
+        "X2": { "min": 1, "max": 8 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "Huda has X1 balloons, and X2 fly away. How many balloons stay?",
+      "vars": {
+        "X1": { "min": 5, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "A small bear has X1 berries and picks X2 more. How many berries in all?",
+      "vars": {
+        "X1": { "min": 2, "max": 9 },
+        "X2": { "min": 1, "max": 9 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "There are X1 frogs on a log. X2 jump into the pond. How many stay?",
+      "vars": {
+        "X1": { "min": 4, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "Leo has X1 red cars and X2 blue cars. How many cars total?",
+      "vars": {
+        "X1": { "min": 1, "max": 8 },
+        "X2": { "min": 1, "max": 8 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "Mia bakes X1 cupcakes and gives X2 away. How many are left?",
+      "vars": {
+        "X1": { "min": 5, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "X1 birds sit in a tree. X2 more birds fly in. How many birds now?",
+      "vars": {
+        "X1": { "min": 1, "max": 9 },
+        "X2": { "min": 1, "max": 9 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "Noah has X1 stickers and loses X2 stickers. How many remain?",
+      "vars": {
+        "X1": { "min": 4, "max": 10 },
+        "X2": { "min": 1, "max": "X1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "A little princess has X1 gems and gets X2 more. How many gems?",
+      "vars": {
+        "X1": { "min": 1, "max": 8 },
+        "X2": { "min": 1, "max": 8 }
+      },
+      "answer": "X1 + X2"
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" style="background:#ffffff; display:block;">
+  <defs>
+    <style>
+      .line {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ink {
+        fill: #000000;
+        stroke: none;
+      }
+      .open-line {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff" />
+
+  <!-- Rainbow (3 bands) -->
+  <g id="rainbow">
+    <path class="line" d="M 782 178 A 255 255 0 0 1 1192 122 L 1168 144 A 223 223 0 0 0 810 192 Z" />
+    <path class="line" d="M 810 192 A 223 223 0 0 1 1168 144 L 1144 166 A 191 191 0 0 0 838 206 Z" />
+    <path class="line" d="M 838 206 A 191 191 0 0 1 1144 166 L 1120 188 A 159 159 0 0 0 866 220 Z" />
+  </g>
+
+  <!-- Clouds -->
+  <g id="clouds">
+    <!-- Left Cloud -->
+    <path class="line" d="M 720 278
+      C 680 282, 666 232, 704 216
+      C 700 182, 738 168, 762 184
+      C 778 148, 830 150, 842 186
+      C 876 172, 912 198, 900 230
+      C 936 244, 922 294, 882 288
+      C 864 306, 824 306, 804 288
+      C 780 306, 738 302, 720 278 Z" />
+    <!-- Right Cloud -->
+    <path class="line" d="M 1094 210
+      C 1046 218, 1036 164, 1072 148
+      C 1068 110, 1112 94, 1140 112
+      C 1162 72, 1232 74, 1246 116
+      C 1288 108, 1312 148, 1286 176
+      C 1312 204, 1278 242, 1244 226
+      C 1222 248, 1180 248, 1158 228
+      C 1134 246, 1106 236, 1094 210 Z" />
+  </g>
+
+  <!-- Background Hills -->
+  <g id="hills">
+    <!-- Left Hill -->
+    <path class="line" d="M -10 385 Q 115 352, 295 415 L 295 485 L -10 485 Z" />
+    <!-- Middle Hill -->
+    <path class="line" d="M 555 405 Q 690 318, 860 392 L 860 485 L 555 485 Z" />
+    <!-- Right Rolling Hill -->
+    <path class="line" d="M 580 480 C 770 435, 920 335, 1100 320 C 1255 305, 1345 268, 1460 278 L 1610 290 L 1610 485 L 580 485 Z" />
+  </g>
+
+  <!-- Midground Meadow -->
+  <g id="meadow">
+    <path class="line" d="M -10 478 L 980 478 Q 1320 422, 1610 432 L 1610 780 L -10 780 Z" />
+  </g>
+
+  <!-- Winding River -->
+  <g id="river">
+    <path class="line" d="M -10 552
+      C 260 554, 595 566, 710 510
+      C 775 478, 870 476, 972 478
+      C 885 492, 800 508, 745 554
+      C 645 628, 285 604, -10 588 Z" />
+  </g>
+
+  <!-- Fairy-Tale Castle (4 towers + 1 flag) -->
+  <g id="castle">
+    <!-- Flagpole & Flag -->
+    <line x1="433" y1="196" x2="433" y2="144" class="open-line" />
+    <path class="line" d="M 433 146 Q 462 158, 492 158 Q 465 178, 433 172 Z" />
+
+    <!-- Back-Right Tower Body & Roof -->
+    <rect class="line" x="470" y="328" width="60" height="58" />
+    <polygon class="line" points="464,328 500,226 536,328" />
+
+    <!-- Center Tall Tower Body & Roof -->
+    <rect class="line" x="392" y="308" width="82" height="72" />
+    <polygon class="line" points="380,308 433,196 486,308" />
+
+    <!-- Main Castle Wall -->
+    <rect class="line" x="346" y="376" width="182" height="134" />
+
+    <!-- Castle Door -->
+    <path class="line" d="M 411 510 L 411 462 A 26 26 0 0 1 463 462 L 463 510 Z" />
+
+    <!-- Left Tower Body & Roof -->
+    <rect class="line" x="292" y="352" width="54" height="158" />
+    <polygon class="line" points="280,352 319,248 358,352" />
+
+    <!-- Right Tower Body & Roof -->
+    <rect class="line" x="528" y="352" width="54" height="158" />
+    <polygon class="line" points="516,352 555,248 594,352" />
+  </g>
+
+  <!-- Left Tree -->
+  <g id="left-tree">
+    <!-- Trunk with Y branch -->
+    <path class="line" d="M 32 660 L 40 315 L 88 315 L 88 365 L 128 315 L 146 332 L 94 405 L 108 660 Z" />
+    <!-- Fluffy Canopy -->
+    <path class="line" d="M 52 292
+      C 18 334, -36 318, -32 260
+      C -68 232, -52 174, -18 164
+      C -38 114, 10 56, 52 74
+      C 84 18, 174 28, 182 98
+      C 238 92, 266 150, 234 188
+      C 284 216, 276 284, 224 294
+      C 234 342, 168 370, 128 320
+      C 104 344, 68 330, 52 292 Z" />
+  </g>
+
+  <!-- Right Tree -->
+  <g id="right-tree">
+    <!-- Trunk with Y branch -->
+    <path class="line" d="M 1514 585 L 1518 412 L 1460 330 L 1478 316 L 1520 374 L 1520 315 L 1562 315 L 1568 585 Z" />
+    <!-- Fluffy Canopy -->
+    <path class="line" d="M 1480 318
+      C 1438 366, 1378 336, 1394 288
+      C 1340 278, 1336 206, 1384 186
+      C 1356 146, 1390 96, 1432 108
+      C 1446 42, 1526 30, 1558 84
+      C 1592 50, 1656 64, 1652 130
+      C 1680 180, 1654 275, 1608 308
+      C 1584 338, 1554 320, 1546 304
+      C 1524 338, 1492 336, 1480 318 Z" />
+  </g>
+
+  <!-- Little Bush on Left Horizon of Path -->
+  <path class="line" d="M 238 738
+    C 228 708, 256 694, 272 706
+    C 272 680, 296 672, 308 686
+    C 312 652, 352 648, 360 676
+    C 380 666, 396 686, 384 704 Z" />
+
+  <!-- Foreground Ground & Cobblestone Path -->
+  <g id="foreground-path">
+    <!-- Main Path Surface -->
+    <path class="line" d="M 405 696
+      C 635 648, 865 628, 1140 632
+      C 1340 635, 1490 665, 1610 705
+      L 1610 910 L 745 910 Z" />
+
+    <!-- Left Grass Slope (for flowers) -->
+    <path class="line" d="M -10 822
+      C 140 754, 285 716, 405 696
+      L 745 910 L -10 910 Z" />
+
+    <!-- Path Inner Perspective Line -->
+    <path class="open-line" d="M 605 662 C 815 690, 1150 742, 1610 812" />
+
+    <!-- Cobblestones (8 clean ovals) -->
+    <ellipse class="line" cx="520" cy="702" rx="30" ry="13" />
+    <ellipse class="line" cx="628" cy="706" rx="48" ry="18" />
+    <ellipse class="line" cx="760" cy="722" rx="46" ry="18" />
+    <ellipse class="line" cx="702" cy="784" rx="72" ry="28" />
+    <ellipse class="line" cx="872" cy="766" rx="66" ry="26" />
+    <ellipse class="line" cx="808" cy="840" rx="43" ry="17" />
+    <ellipse class="line" cx="1000" cy="876" rx="126" ry="46" />
+    <ellipse class="line" cx="1278" cy="872" rx="115" ry="48" />
+  </g>
+
+  <!-- Plant Cluster Left of Princess -->
+  <g id="left-plant">
+    <!-- Far Left Leaf -->
+    <path class="line" d="M 885 668 C 825 668, 778 648, 758 614 C 812 606, 860 626, 885 668 Z" />
+    <!-- Upper-Left Leaf -->
+    <path class="line" d="M 892 666 C 838 642, 810 608, 806 566 C 858 574, 886 610, 892 666 Z" />
+    <!-- Center Leaf -->
+    <path class="line" d="M 898 666 C 864 622, 862 572, 890 536 C 918 572, 922 622, 898 666 Z" />
+    <!-- Right-Mid Leaf -->
+    <path class="line" d="M 906 668 C 892 618, 912 568, 952 546 C 964 592, 948 640, 906 668 Z" />
+    <!-- Far-Right Leaf -->
+    <path class="line" d="M 920 668 C 942 624, 976 590, 1010 578 C 1012 618, 984 656, 920 668 Z" />
+    <!-- Small Ground Stone -->
+    <path class="line" d="M 928 668 C 945 642, 995 634, 1018 652 C 1016 672, 955 676, 928 668 Z" />
+  </g>
+
+  <!-- Plant & Bush Cluster Behind Bunny -->
+  <g id="right-plant">
+    <!-- Scalloped Background Bush -->
+    <path class="line" d="M 1230 638
+      C 1228 608, 1262 598, 1274 614
+      C 1280 584, 1318 578, 1332 596
+      C 1348 574, 1384 580, 1396 600
+      C 1420 574, 1468 584, 1478 608
+      C 1502 586, 1546 588, 1564 606
+      C 1574 560, 1612 558, 1615 595
+      L 1615 680 L 1230 658 Z" />
+    <!-- Leftmost Spiky Leaf -->
+    <path class="line" d="M 1395 632 C 1335 612, 1296 574, 1280 538 C 1334 544, 1378 580, 1395 632 Z" />
+    <!-- Tall Left-Mid Leaf -->
+    <path class="line" d="M 1412 624 C 1368 580, 1338 534, 1328 494 C 1378 508, 1410 562, 1412 624 Z" />
+    <!-- Center-Left Tall Leaf -->
+    <path class="line" d="M 1424 622 C 1392 568, 1388 518, 1394 484 C 1426 510, 1438 564, 1424 622 Z" />
+    <!-- Main Tall Center Leaf -->
+    <path class="line" d="M 1448 668 C 1422 610, 1432 540, 1478 490 C 1502 544, 1492 618, 1448 668 Z" />
+    <!-- Right Leaf -->
+    <path class="line" d="M 1462 666 C 1482 608, 1516 558, 1556 536 C 1554 584, 1522 636, 1462 666 Z" />
+    <!-- Small Far-Right Leaf -->
+    <path class="line" d="M 1486 658 C 1512 622, 1546 598, 1574 596 C 1566 626, 1538 652, 1486 658 Z" />
+    <!-- Right Ground Mound -->
+    <path class="line" d="M 1462 686 C 1475 646, 1545 628, 1612 636 L 1612 694 Z" />
+  </g>
+
+  <!-- Princess -->
+  <g id="princess">
+    <!-- Long Wavy Hair (one unified fillable region behind face) -->
+    <path class="line" d="M 1024 345
+      C 1030 296, 1072 280, 1120 282
+      C 1184 284, 1226 312, 1226 376
+      C 1226 392, 1258 402, 1256 428
+      C 1254 446, 1242 454, 1244 462
+      C 1266 476, 1266 512, 1236 520
+      C 1220 524, 1200 522, 1190 512
+      L 1038 506
+      C 1004 494, 996 458, 1014 438
+      C 1018 430, 1002 418, 1000 398
+      C 998 378, 1022 368, 1024 345 Z" />
+
+    <!-- Waving Left Arm -->
+    <path class="line" d="M 1038 510
+      C 992 500, 956 474, 932 444
+      C 922 430, 938 416, 952 428
+      L 962 438
+      C 960 426, 974 424, 976 440
+      C 976 454, 1002 476, 1044 486 Z" />
+
+    <!-- Right Arm (resting at side) -->
+    <path class="line" d="M 1180 532
+      C 1202 562, 1212 598, 1206 618
+      C 1198 624, 1202 636, 1212 634
+      C 1212 644, 1228 650, 1236 638
+      C 1248 618, 1232 560, 1202 518 Z" />
+
+    <!-- Ball Gown Skirt: 3 separate fillable panels -->
+    <!-- Left Skirt Panel -->
+    <path class="line" d="M 1072 558 C 1010 598, 974 688, 968 772 Q 1012 790, 1054 796 C 1062 706, 1084 624, 1106 574 Z" />
+    <!-- Right Skirt Panel -->
+    <path class="line" d="M 1158 558 C 1220 598, 1256 688, 1262 772 Q 1218 790, 1168 796 C 1160 706, 1138 624, 1118 574 Z" />
+    <!-- Center Skirt Panel -->
+    <path class="line" d="M 1106 574 C 1084 624, 1062 706, 1054 796 Q 1112 806, 1168 796 C 1160 706, 1138 624, 1118 574 Z" />
+
+    <!-- Dress Bodice -->
+    <path class="line" d="M 1080 476 L 1150 476 L 1158 558 L 1112 576 L 1072 558 Z" />
+
+    <!-- Puff Sleeves -->
+    <ellipse class="line" cx="1054" cy="498" rx="33" ry="38" transform="rotate(-12 1054 498)" />
+    <ellipse class="line" cx="1180" cy="504" rx="35" ry="38" transform="rotate(10 1180 504)" />
+
+    <!-- Neck -->
+    <path class="line" d="M 1096 462 L 1096 482 A 19 16 0 0 0 1134 482 L 1134 462 Z" />
+
+    <!-- Face (starts cleanly under parted bangs) -->
+    <path class="line" d="M 1044 366
+      C 1072 366, 1100 352, 1116 328
+      C 1130 356, 1164 378, 1192 386
+      C 1192 434, 1158 468, 1116 466
+      C 1072 464, 1042 428, 1044 366 Z" />
+
+    <!-- Eyes & Smile -->
+    <ellipse class="ink" cx="1080" cy="396" rx="8" ry="10.5" />
+    <ellipse class="ink" cx="1145" cy="400" rx="8" ry="10.5" />
+    <path class="open-line" d="M 1092 426 Q 1110 444, 1128 428" />
+
+    <!-- Tiara / Crown -->
+    <path class="line" d="M 1090 306 L 1084 258 L 1106 276 L 1124 248 L 1140 278 L 1162 264 L 1152 308 Q 1120 314, 1090 306 Z" />
+  </g>
+
+  <!-- Cute Bunny -->
+  <g id="bunny">
+    <!-- Back Ear -->
+    <path class="line" d="M 1314 676 C 1306 640, 1316 606, 1332 608 C 1344 610, 1342 646, 1332 676 Z" />
+    <!-- Front Ear -->
+    <path class="line" d="M 1334 684 C 1344 646, 1368 614, 1384 620 C 1396 626, 1378 666, 1352 694 Z" />
+    <!-- Fluffy Tail -->
+    <circle class="line" cx="1434" cy="750" r="16" />
+    <!-- Plump Body & Hind Leg -->
+    <path class="line" d="M 1310 732
+      C 1320 704, 1365 696, 1396 710
+      C 1424 724, 1432 762, 1414 786
+      C 1400 802, 1362 802, 1354 794
+      C 1348 784, 1364 776, 1376 776
+      C 1352 782, 1330 784, 1326 786
+      L 1310 732 Z" />
+    <!-- Front Left Paw (back) -->
+    <path class="line" d="M 1308 748 C 1296 762, 1286 774, 1292 786 C 1300 794, 1314 784, 1322 770 Z" />
+    <!-- Front Right Paw (front) -->
+    <path class="line" d="M 1326 756 C 1316 774, 1306 788, 1314 798 C 1324 804, 1340 788, 1346 772 Z" />
+    <!-- Bunny Head -->
+    <path class="line" d="M 1280 718
+      C 1280 688, 1306 672, 1330 676
+      C 1352 680, 1362 702, 1356 722
+      C 1348 744, 1320 750, 1300 744
+      C 1284 738, 1280 730, 1280 718 Z" />
+    <!-- Eye & Nose -->
+    <circle class="ink" cx="1318" cy="708" r="6" />
+    <ellipse class="ink" cx="1285" cy="722" rx="4.5" ry="3.5" />
+  </g>
+
+  <!-- Foreground Flowers (Bottom Left: 3, Bottom Right: 1) -->
+  <g id="flowers">
+    <!-- Flower 1 (Bottom Far Left) -->
+    <g id="flower-1">
+      <path class="line" d="M 96 820 L 76 910 L 90 910 L 110 822 Z" />
+      <path class="line" d="M 78 906 C 36 894, 18 866, 22 838 C 52 842, 74 866, 78 906 Z" />
+      <!-- 5 Petals -->
+      <circle class="line" cx="128" cy="722" r="32" />
+      <circle class="line" cx="174" cy="768" r="32" />
+      <circle class="line" cx="144" cy="822" r="32" />
+      <circle class="line" cx="76" cy="808" r="32" />
+      <circle class="line" cx="72" cy="744" r="32" />
+      <!-- Center -->
+      <circle class="line" cx="122" cy="774" r="34" />
+    </g>
+
+    <!-- Flower 2 (Bottom Mid-Left) -->
+    <g id="flower-2">
+      <path class="line" d="M 284 824 L 274 910 L 288 910 L 298 824 Z" />
+      <path class="line" d="M 272 908 C 230 896, 206 870, 206 844 C 238 846, 266 868, 272 908 Z" />
+      <path class="line" d="M 290 908 C 304 872, 332 856, 360 864 C 354 892, 328 906, 290 908 Z" />
+      <!-- Petals -->
+      <path class="line" d="M 250 806
+        C 228 784, 244 750, 276 758
+        C 292 752, 316 760, 320 778
+        C 356 774, 370 818, 344 838
+        C 324 854, 298 842, 292 824
+        C 282 848, 242 848, 236 822
+        C 232 812, 240 808, 250 806 Z" />
+      <!-- Center -->
+      <ellipse class="line" cx="300" cy="784" rx="18" ry="13" transform="rotate(14 300 784)" />
+    </g>
+
+    <!-- Flower 3 (Bottom Right of Left Group) -->
+    <g id="flower-3">
+      <path class="line" d="M 472 840 L 472 910 L 488 910 L 488 840 Z" />
+      <path class="line" d="M 468 908 C 424 898, 400 882, 396 860 C 428 858, 456 876, 468 908 Z" />
+      <path class="line" d="M 492 908 C 504 870, 542 848, 582 852 C 578 886, 548 906, 492 908 Z" />
+      <!-- 6-Petal Daisy Silhouette -->
+      <path class="line" d="M 442 764
+        C 444 734, 480 730, 492 752
+        C 516 738, 544 762, 534 784
+        C 562 794, 554 832, 526 832
+        C 534 862, 496 878, 480 854
+        C 460 874, 424 854, 434 830
+        C 406 818, 412 778, 442 764 Z" />
+      <!-- Center -->
+      <circle class="line" cx="481" cy="804" r="30" />
+    </g>
+
+    <!-- Flower 4 (Bottom Far Right) -->
+    <g id="flower-4">
+      <path class="line" d="M 1536 814 L 1546 910 L 1560 910 L 1550 812 Z" />
+      <path class="line" d="M 1542 908 C 1492 894, 1460 864, 1460 832 C 1498 836, 1532 866, 1542 908 Z" />
+      <path class="line" d="M 1562 908 C 1568 872, 1590 842, 1612 830 L 1612 896 Z" />
+      <!-- 5-Petal Flower Silhouette -->
+      <path class="line" d="M 1502 742
+        C 1500 714, 1538 708, 1548 734
+        C 1576 724, 1596 756, 1574 776
+        C 1588 802, 1558 826, 1536 810
+        C 1520 834, 1486 818, 1492 792
+        C 1466 782, 1474 746, 1502 742 Z" />
+      <!-- Center -->
+      <circle class="line" cx="1528" cy="772" r="20" />
+    </g>
+  </g>
+</svg>

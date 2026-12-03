@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #1e293b;
+    font-family: 'Noto Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Main Area */
+  #main-area {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Home Screen Icon Grid */
+  #home-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding: 40px;
+  }
+
+  .app-icon {
+    width: 220px;
+    height: 220px;
+    background: #334155;
+    border-radius: 36px;
+    border: 5px solid #475569;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .app-icon:active {
+    transform: scale(0.94);
+    background: #475569;
+  }
+  .app-icon .emoji {
+    font-size: 96px;
+    margin-bottom: 12px;
+    line-height: 1;
+  }
+
+  /* App Container (Iframe) */
+  #app-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: none;
+    background: #ffffff;
+  }
+
+  /* Persistent Bottom Banner */
+  #bottom-banner {
+    height: 84px;
+    width: 100%;
+    background: #0f172a;
+    border-top: 4px solid #334155;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 99999;
+    flex-shrink: 0;
+  }
+
+  #home-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: #2563eb;
+    border: 3px solid #60a5fa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    line-height: 1;
+  }
+  #home-btn:active {
+    transform: scale(0.92);
+    background: #1d4ed8;
+  }
+</style>
+</head>
+<body>
+
+  <div id="main-area">
+    <div id="home-screen">
+      <div class="app-icon" onclick="openApp('apps/write.html')">
+        <div class="emoji">✏️</div>
+        Write
+      </div>
+      <div class="app-icon" onclick="openApp('apps/math.html')">
+        <div class="emoji">🔢</div>
+        Math
+      </div>
+      <div class="app-icon" onclick="openApp('apps/word.html')">
+        <div class="emoji">🔤</div>
+        Word
+      </div>
+      <div class="app-icon" onclick="openApp('apps/paint.html')">
+        <div class="emoji">🎨</div>
+        Paint
+      </div>
+      <div class="app-icon" onclick="openApp('apps/maze.html')">
+        <div class="emoji">🤖</div>
+        Code Maze
+      </div>
+    </div>
+    <iframe id="app-frame" src="about:blank"></iframe>
+  </div>
+
+  <div id="bottom-banner">
+    <div id="home-btn" onclick="goHome()">🏠</div>
+  </div>
+
+<script>
+  const homeScreen = document.getElementById('home-screen');
+  const appFrame = document.getElementById('app-frame');
+
+  function openApp(url) {
+    homeScreen.style.display = 'none';
+    appFrame.style.display = 'block';
+    appFrame.src = url;
+    appFrame.onload = () => appFrame.contentWindow.focus();
+  }
+
+  function goHome() {
+    appFrame.src = 'about:blank';
+    appFrame.style.display = 'none';
+    homeScreen.style.display = 'flex';
+  }
+</script>
+</body>
+</html>

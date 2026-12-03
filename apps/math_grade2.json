@@ -1,0 +1,132 @@
+{
+  "grade": 2,
+  "templates": [
+    {
+      "q": "X1 + X2 = ?",
+      "vars": {
+        "X1": { "min": 12, "max": 55 },
+        "X2": { "min": 10, "max": 40 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "X1 - X2 = ?",
+      "vars": {
+        "X1": { "min": 25, "max": 95 },
+        "X2": { "min": 10, "max": "X1 - 5" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "X1 - ? = X2",
+      "vars": {
+        "X1": { "min": 20, "max": 80 },
+        "X2": { "min": 5, "max": "X1 - 5" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "X1 + ? = X2",
+      "vars": {
+        "X1": { "min": 10, "max": 40 },
+        "X2": { "min": "X1 + 10", "max": 95 }
+      },
+      "answer": "X2 - X1"
+    },
+    {
+      "q": "X1 + X2 + X3 = ?",
+      "vars": {
+        "X1": { "min": 5, "max": 25 },
+        "X2": { "min": 5, "max": 25 },
+        "X3": { "min": 5, "max": 25 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "X1 + X2 - X3 = ?",
+      "vars": {
+        "X1": { "min": 15, "max": 45 },
+        "X2": { "min": 10, "max": 30 },
+        "X3": { "min": 5, "max": "X1 + X2 - 5" }
+      },
+      "answer": "X1 + X2 - X3"
+    },
+    {
+      "q": "Bushra has X1 coins, gets X2 more, and spends X3. How many left?",
+      "vars": {
+        "X1": { "min": 15, "max": 40 },
+        "X2": { "min": 10, "max": 25 },
+        "X3": { "min": 5, "max": "X1 + X2 - 5" }
+      },
+      "answer": "X1 + X2 - X3"
+    },
+    {
+      "q": "Huda reads X1 pages on Monday and X2 pages on Tuesday. Total pages?",
+      "vars": {
+        "X1": { "min": 12, "max": 45 },
+        "X2": { "min": 10, "max": 45 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "A treasure box holds X1 gold coins. X2 coins are taken out. How many left?",
+      "vars": {
+        "X1": { "min": 30, "max": 90 },
+        "X2": { "min": 10, "max": "X1 - 5" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "There are X1 red blocks, X2 blue blocks, and X3 green blocks. How many in total?",
+      "vars": {
+        "X1": { "min": 8, "max": 25 },
+        "X2": { "min": 8, "max": 25 },
+        "X3": { "min": 8, "max": 25 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "Sam has X1 marbles and wins X2 more. Now he has X3 marbles. How many did he win? (Use X1, X2, X3: X3 - X1)",
+      "vars": {
+        "X1": { "min": 10, "max": 35 },
+        "X3": { "min": "X1 + 10", "max": 85 },
+        "X2": { "min": 1, "max": 5 }
+      },
+      "answer": "X3 - X1"
+    },
+    {
+      "q": "A farm has X1 sheep. X2 leave, and then X3 new sheep arrive. How many now?",
+      "vars": {
+        "X1": { "min": 20, "max": 60 },
+        "X2": { "min": 5, "max": "X1 - 5" },
+        "X3": { "min": 5, "max": 25 }
+      },
+      "answer": "X1 - X2 + X3"
+    },
+    {
+      "q": "Maya has X1 puzzle pieces and adds X2 more. How many pieces altogether?",
+      "vars": {
+        "X1": { "min": 15, "max": 50 },
+        "X2": { "min": 10, "max": 40 }
+      },
+      "answer": "X1 + X2"
+    },
+    {
+      "q": "A baker makes X1 rolls in the morning and sells X2 rolls. How many remain?",
+      "vars": {
+        "X1": { "min": 30, "max": 85 },
+        "X2": { "min": 10, "max": "X1 - 5" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "Zoe collects X1 shells at the beach, X2 in the park, and X3 at home. Total shells?",
+      "vars": {
+        "X1": { "min": 6, "max": 25 },
+        "X2": { "min": 6, "max": 25 },
+        "X3": { "min": 6, "max": 25 }
+      },
+      "answer": "X1 + X2 + X3"
+    }
+  ]
+}

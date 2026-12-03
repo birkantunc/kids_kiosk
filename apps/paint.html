@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar matching Write & Math apps */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+
+  #palette {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: nowrap;
+    height: 70px;
+  }
+
+  .crayon {
+    width: 44px;
+    height: 64px;
+    border-radius: 12px;
+    border: 3px solid #94a3b8;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s, height 0.2s, opacity 0.2s, border-color 0.15s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+  .crayon:active {
+    transform: scale(0.92);
+  }
+  .crayon.selected {
+    transform: translateY(-6px) scale(1.08);
+    border-color: #0f172a;
+    border-width: 4px;
+    box-shadow: 0 8px 12px rgba(15, 23, 42, 0.22);
+  }
+  .crayon.locked {
+    opacity: 0.25;
+    filter: grayscale(40%);
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .crayon::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  .toolbar-divider {
+    width: 3px;
+    height: 54px;
+    background: #cbd5e1;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  #actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .tool-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Coloring Workspace */
+  #canvas-container {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    background: #fffdf9;
+    overflow: hidden;
+  }
+
+  #canvas-container svg {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .paintable {
+    cursor: pointer;
+    transition: fill 0.2s ease;
+  }
+  .paintable:hover {
+    opacity: 0.92;
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <div id="palette"></div>
+    <div class="toolbar-divider"></div>
+    <div id="actions">
+      <button class="tool-btn" id="btn-undo" onclick="undoColor(this)">↩️</button>
+      <button class="tool-btn" id="btn-reset" onclick="resetPage(this)">🔄</button>
+      <button class="tool-btn" id="btn-new" onclick="loadRandomPage(this)">🖼️</button>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+<script>
+  // Update PAGE_COUNT as you add page004.svg, page005.svg, etc.
+  const PAGE_COUNT = 7;
+  const PAGES_DIR = 'coloring_pages';
+  const MAX_USES = 3;
+  const ERASER_COLOR = '#ffffff';
+
+  const COLORS = [
+    '#ffffff', // Eraser / White (unlimited)
+    '#ef4444', // Red
+    '#f43f5e', // Rose
+    '#f97316', // Orange
+    '#facc15', // Yellow
+    '#84cc16', // Lime
+    '#22c55e', // Green
+    '#14b8a6', // Teal
+    '#38bdf8', // Sky Blue
+    '#2563eb', // Blue
+    '#8b5cf6', // Purple
+    '#ec4899', // Pink
+    '#fde2c4', // Peach
+    '#d97706', // Light Brown / Gold
+    '#78350f', // Brown
+    '#64748b'  // Gray
+  ];
+
+  const PLAYABLE_COLORS = COLORS.filter(c => c !== ERASER_COLOR);
+
+  let selectedColor = '#ef4444';
+  let lockedColor = null;
+  let activeStreakColor = null;
+  let activeStreakCount = 0;
+
+  let currentPage = null;
+  let paintHistory = [];
+  let audioCtx = null;
+  let lastMouseX = window.innerWidth / 2;
+  let lastMouseY = window.innerHeight / 2;
+
+  const palette = document.getElementById('palette');
+  const canvasContainer = document.getElementById('canvas-container');
+  const crayonMap = new Map();
+
+  function playPopChime(freq, type = 'sine') {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    } catch (e) {}
+  }
+
+  function pickRandomColor(excludeColor) {
+    const choices = PLAYABLE_COLORS.filter(c => c !== excludeColor);
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  function updatePaletteUI() {
+    COLORS.forEach((color) => {
+      const crayon = crayonMap.get(color);
+      if (!crayon) return;
+
+      const isLocked = color === lockedColor;
+      const isSelected = color === selectedColor;
+
+      crayon.classList.toggle('locked', isLocked);
+      crayon.classList.toggle('selected', isSelected && !isLocked);
+
+      if (isLocked) {
+        crayon.style.height = '28px';
+      } else if (color !== ERASER_COLOR && color === activeStreakColor) {
+        const usesLeft = Math.max(1, MAX_USES - activeStreakCount);
+        crayon.style.height = (28 + usesLeft * 12) + 'px';
+      } else {
+        crayon.style.height = '64px';
+      }
+    });
+  }
+
+  function resetColorState() {
+    lockedColor = null;
+    activeStreakColor = null;
+    activeStreakCount = 0;
+    updatePaletteUI();
+  }
+
+  function initPalette() {
+    COLORS.forEach((color, idx) => {
+      const crayon = document.createElement('div');
+      crayon.className = 'crayon';
+      crayon.style.backgroundColor = color;
+      crayonMap.set(color, crayon);
+
+      crayon.addEventListener('click', () => {
+        if (color === lockedColor) {
+          playPopChime(160, 'sawtooth');
+          window.focus();
+          return;
+        }
+        selectedColor = color;
+        updatePaletteUI();
+        playPopChime(340 + (idx * 28));
+        window.focus();
+      });
+
+      palette.appendChild(crayon);
+    });
+    updatePaletteUI();
+  }
+
+  function paintElement(target) {
+    if (!target || !target.classList || !target.classList.contains('paintable')) return;
+    if (selectedColor === lockedColor) return;
+
+    const prevColor = target.dataset.fillColor || ERASER_COLOR;
+    if (prevColor.toLowerCase() === selectedColor.toLowerCase()) return;
+
+    paintHistory.push({ element: target, prevColor });
+    target.dataset.fillColor = selectedColor;
+    target.style.fill = selectedColor;
+
+    const isEraser = selectedColor === ERASER_COLOR;
+    if (isEraser) {
+      playPopChime(220, 'triangle');
+      return;
+    }
+
+    if (lockedColor && selectedColor !== lockedColor) {
+      lockedColor = null;
+    }
+
+    if (selectedColor === activeStreakColor) {
+      activeStreakCount += 1;
+    } else {
+      activeStreakColor = selectedColor;
+      activeStreakCount = 1;
+    }
+
+    if (activeStreakCount >= MAX_USES) {
+      lockedColor = selectedColor;
+      activeStreakColor = null;
+      activeStreakCount = 0;
+      selectedColor = pickRandomColor(lockedColor);
+      playPopChime(520, 'sine');
+      setTimeout(() => playPopChime(660, 'sine'), 110);
+    } else {
+      playPopChime(440 + Math.random() * 180, 'sine');
+    }
+
+    updatePaletteUI();
+  }
+
+  function prepareSvg(svgEl) {
+    svgEl.removeAttribute('width');
+    svgEl.removeAttribute('height');
+
+    // Prevent clicks on eyes, noses, and open lines from blocking regions underneath
+    svgEl.querySelectorAll('.ink, .open-line').forEach(el => {
+      el.style.pointerEvents = 'none';
+    });
+
+    // Make all closed outlines (.line), existing .paintable shapes, and white background rects fillable
+    const candidates = svgEl.querySelectorAll('.line, .paintable, rect[fill="#ffffff"]');
+    candidates.forEach(el => {
+      if (el.classList.contains('ink') || el.classList.contains('open-line')) return;
+      el.classList.add('paintable');
+      el.dataset.fillColor = ERASER_COLOR;
+      el.style.fill = ERASER_COLOR;
+    });
+
+    svgEl.addEventListener('click', (e) => {
+      paintElement(e.target);
+      window.focus();
+    });
+  }
+
+  function formatPageFilename(num) {
+    return `${PAGES_DIR}/page${String(num).padStart(3, '0')}.svg`;
+  }
+
+  async function loadRandomPage(btn) {
+    let nextPage = Math.floor(Math.random() * PAGE_COUNT) + 1;
+    if (PAGE_COUNT > 1 && nextPage === currentPage) {
+      while (nextPage === currentPage) {
+        nextPage = Math.floor(Math.random() * PAGE_COUNT) + 1;
+      }
+    }
+    currentPage = nextPage;
+
+    try {
+      const resp = await fetch(formatPageFilename(currentPage));
+      const svgText = await resp.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgText, 'image/svg+xml');
+      const svgEl = doc.querySelector('svg');
+
+      if (svgEl) {
+        canvasContainer.innerHTML = '';
+        const importedSvg = document.importNode(svgEl, true);
+        prepareSvg(importedSvg);
+        canvasContainer.appendChild(importedSvg);
+        paintHistory = [];
+        resetColorState();
+        if (btn) playPopChime(520, 'sine');
+      }
+    } catch (e) {
+      canvasContainer.textContent = 'Could not load coloring page.';
+    }
+
+    if (btn) btn.blur();
+    window.focus();
+  }
+
+  function undoColor(btn) {
+    if (paintHistory.length) {
+      const { element, prevColor } = paintHistory.pop();
+      element.dataset.fillColor = prevColor;
+      element.style.fill = prevColor;
+      playPopChime(280, 'triangle');
+    }
+    if (btn) btn.blur();
+    window.focus();
+  }
+
+  function resetPage(btn) {
+    canvasContainer.querySelectorAll('.paintable').forEach(el => {
+      el.dataset.fillColor = ERASER_COLOR;
+      el.style.fill = ERASER_COLOR;
+    });
+    paintHistory = [];
+    resetColorState();
+    playPopChime(180, 'sawtooth');
+    if (btn) btn.blur();
+    window.focus();
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    e.preventDefault();
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      undoColor();
+      return;
+    }
+
+    const hoveredEl = document.elementFromPoint(lastMouseX, lastMouseY);
+    paintElement(hoveredEl);
+  });
+
+  initPalette();
+  loadRandomPage();
+  window.focus();
+</script>
+</body>
+</html>

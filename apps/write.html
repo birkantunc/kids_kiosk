@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Minimal Top Toolbar with 5 Icons */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    flex-shrink: 0;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .tool-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Writing Canvas (zoom scales 8pt-18pt so kids see it easily on 1080p) */
+  #paper {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+    zoom: 3.2;
+  }
+
+  .char {
+    display: inline-block;
+    padding: 1px 3px;
+    margin: 1px;
+    border-radius: 4px;
+    vertical-align: middle;
+    white-space: pre;
+  }
+
+  #cursor {
+    display: inline-block;
+    width: 4px;
+    height: 14pt;
+    background: #0f172a;
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <!-- 1. Random Font Color -->
+    <button class="tool-btn" id="btn-color" onclick="randomFontColor(this)">A</button>
+    <!-- 2. Random Font Size (8pt - 18pt, >=3pt difference) -->
+    <button class="tool-btn" id="btn-size" onclick="randomFontSize(this)">📏</button>
+    <!-- 3. Random Letter Background Color -->
+    <button class="tool-btn" id="btn-bg" onclick="randomBgColor(this)">🖍️</button>
+    <!-- 4. Clear / Reset Format -->
+    <button class="tool-btn" id="btn-reset" onclick="resetFormat(this)">🔄</button>
+    <!-- 5. Clear Screen -->
+    <button class="tool-btn" id="btn-clear" onclick="clearScreen(this)">🗑️</button>
+  </div>
+
+  <div id="paper">
+    <span id="cursor"></span>
+  </div>
+
+<script>
+  const DEFAULT_COLOR = '#0f172a';
+  const DEFAULT_SIZE_PT = 14;
+  const DEFAULT_BG = 'transparent';
+
+  const fontColors = [
+    '#e11d48', '#2563eb', '#16a34a', '#d97706',
+    '#9333ea', '#0891b2', '#db2777', '#4f46e5', DEFAULT_COLOR
+  ];
+
+  const bgColors = [
+    DEFAULT_BG, '#fef08a', '#bbf7d0', '#bfdbfe',
+    '#fbcfe8', '#fed7aa', '#e9d5ff', '#99f6e4', '#fecdd3'
+  ];
+
+  const funIcons = [
+    '🌟', '🚀', '🦄', '🦖', '🌈', '🎈', '🍕', '🐱', '🐶', '🦋',
+    '🐸', '🍓', '⚽', '🚗', '🎨', '👑', '🐝', '🐬', '🍦', '🌻',
+    '🦊', '🐼', '🦁', '🐙', '🍉', '🚂', '🚁', '🏰', '🎸', '🧸'
+  ];
+
+  let currentColor = DEFAULT_COLOR;
+  let currentSizePt = DEFAULT_SIZE_PT;
+  let currentBg = DEFAULT_BG;
+
+  const paper = document.getElementById('paper');
+  const cursor = document.getElementById('cursor');
+  const btnColor = document.getElementById('btn-color');
+  const btnBg = document.getElementById('btn-bg');
+
+  function pickDifferent(arr, current) {
+    const filtered = arr.filter(x => x !== current);
+    return filtered[Math.floor(Math.random() * filtered.length)];
+  }
+
+  function updateToolbarPreview() {
+    btnColor.style.color = currentColor;
+    btnBg.style.backgroundColor = currentBg === 'transparent' ? '#ffffff' : currentBg;
+    cursor.style.height = currentSizePt + 'pt';
+  }
+
+  function randomFontColor(btn) {
+    currentColor = pickDifferent(fontColors, currentColor);
+    updateToolbarPreview();
+    btn.blur();
+    window.focus();
+  }
+
+  function randomFontSize(btn) {
+    let nextSize = currentSizePt;
+    while (Math.abs(nextSize - currentSizePt) < 3) {
+      nextSize = Math.floor(Math.random() * (18 - 8 + 1)) + 8; // 8pt to 18pt
+    }
+    currentSizePt = nextSize;
+    updateToolbarPreview();
+    btn.blur();
+    window.focus();
+  }
+
+  function randomBgColor(btn) {
+    currentBg = pickDifferent(bgColors, currentBg);
+    updateToolbarPreview();
+    btn.blur();
+    window.focus();
+  }
+
+  function resetFormat(btn) {
+    currentColor = DEFAULT_COLOR;
+    currentSizePt = DEFAULT_SIZE_PT;
+    currentBg = DEFAULT_BG;
+    updateToolbarPreview();
+    btn.blur();
+    window.focus();
+  }
+
+  function clearScreen(btn) {
+    paper.innerHTML = '';
+    paper.appendChild(cursor);
+    btn.blur();
+    window.focus();
+  }
+
+  function createStyledSpan(text) {
+    const span = document.createElement('span');
+    span.className = 'char';
+    span.style.color = currentColor;
+    span.style.fontSize = currentSizePt + 'pt';
+    span.style.backgroundColor = currentBg;
+    span.textContent = text;
+    return span;
+  }
+
+  // Standard letters, numbers, and punctuation
+  const isPrintableText = /^[a-zA-Z0-9!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]$/;
+
+  window.addEventListener('keydown', (e) => {
+    // Allow CapsLock and Shift to function naturally without drawing icons
+    if (e.key === 'CapsLock' || e.key === 'Shift') {
+      return;
+    }
+
+    e.preventDefault();
+
+    if (e.key === 'Backspace') {
+      if (cursor.previousElementSibling) {
+        cursor.previousElementSibling.remove();
+      }
+      return;
+    }
+
+    if (e.key === 'Delete') {
+      if (cursor.nextElementSibling) {
+        cursor.nextElementSibling.remove();
+      } else if (cursor.previousElementSibling) {
+        cursor.previousElementSibling.remove();
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+      if (cursor.previousElementSibling) {
+        paper.insertBefore(cursor, cursor.previousElementSibling);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowRight') {
+      if (cursor.nextElementSibling) {
+        paper.insertBefore(cursor, cursor.nextElementSibling.nextSibling);
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      const br = document.createElement('br');
+      paper.insertBefore(br, cursor);
+      paper.scrollTop = paper.scrollHeight;
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const tabSpan = createStyledSpan('\u00A0\u00A0\u00A0\u00A0');
+      paper.insertBefore(tabSpan, cursor);
+      paper.scrollTop = paper.scrollHeight;
+      return;
+    }
+
+    if (e.key === ' ') {
+      const spaceSpan = createStyledSpan('\u00A0');
+      paper.insertBefore(spaceSpan, cursor);
+      paper.scrollTop = paper.scrollHeight;
+      return;
+    }
+
+    if (isPrintableText.test(e.key)) {
+      const charSpan = createStyledSpan(e.key);
+      paper.insertBefore(charSpan, cursor);
+    } else {
+      const icon = funIcons[Math.floor(Math.random() * funIcons.length)];
+      const iconSpan = createStyledSpan(icon);
+      paper.insertBefore(iconSpan, cursor);
+    }
+
+    paper.scrollTop = paper.scrollHeight;
+  });
+
+  updateToolbarPreview();
+  window.focus();
+</script>
+</body>
+</html>
