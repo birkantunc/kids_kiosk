@@ -23,7 +23,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 18px;
     padding: 0 20px;
     flex-shrink: 0;
   }
@@ -53,29 +53,6 @@
     height: 54px;
     background: #cbd5e1;
     border-radius: 2px;
-  }
-
-  .size-btn {
-    width: 62px;
-    height: 62px;
-    border-radius: 16px;
-    background: #ffffff;
-    border: 4px solid #94a3b8;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.07);
-    transition: transform 0.1s, border-color 0.12s, background-color 0.12s;
-  }
-  .size-btn:active { transform: scale(0.92); }
-  .size-btn.active {
-    background: #e0f2fe;
-    border-color: #0284c7;
-  }
-  .size-dot {
-    border-radius: 50%;
-    background: #0284c7;
   }
 
   .tool-btn {
@@ -126,9 +103,8 @@
     overflow: hidden;
     background: #e0f2fe;
     touch-action: none;
-    cursor: crosshair;
+    cursor: pointer;
   }
-  #scene-stage.mode-hand { cursor: grab; }
   #scene-stage.mode-erase { cursor: pointer; }
 
   .scene-bg {
@@ -161,9 +137,13 @@
     transition: transform 0.12s ease;
     will-change: left, top, transform;
   }
+  .placed-item svg, .item-btn svg, .cat-btn svg {
+    display: block;
+    pointer-events: none;
+  }
   .placed-item.dragging {
     cursor: grabbing;
-    transform: translate(-50%, -50%) scale(1.18);
+    transform: translate(-50%, -50%) scale(1.15);
     filter: drop-shadow(0 12px 12px rgba(15, 23, 42, 0.28));
     z-index: 400 !important;
   }
@@ -302,19 +282,7 @@
 
     <div class="toolbar-divider"></div>
 
-    <button class="size-btn" id="btn-size-0" onclick="setSize(0, this)">
-      <span class="size-dot" style="width:16px; height:16px;"></span>
-    </button>
-    <button class="size-btn active" id="btn-size-1" onclick="setSize(1, this)">
-      <span class="size-dot" style="width:26px; height:26px;"></span>
-    </button>
-    <button class="size-btn" id="btn-size-2" onclick="setSize(2, this)">
-      <span class="size-dot" style="width:36px; height:36px;"></span>
-    </button>
-
-    <div class="toolbar-divider"></div>
-
-    <button class="tool-btn" id="btn-hand" onclick="setTool('hand', this)">✋</button>
+    <button class="tool-btn active" id="btn-hand" onclick="setTool('hand', this)">✋</button>
     <button class="tool-btn" id="btn-erase" onclick="setTool('erase', this)">🧽</button>
     <button class="tool-btn" id="btn-feast" onclick="triggerFeast(this)">😋</button>
 
@@ -325,7 +293,7 @@
   </div>
 
   <div id="stage-wrap">
-    <div id="scene-stage">
+    <div id="scene-stage" class="mode-hand">
       <!-- Scene 1: Sunny Park Picnic Blanket -->
       <svg id="bg-picnic" class="scene-bg active" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -470,7 +438,13 @@
       <button class="cat-btn active" id="cat-fruits" onclick="setCategory('fruits', this)">🍓</button>
       <button class="cat-btn" id="cat-meals" onclick="setCategory('meals', this)">🥪</button>
       <button class="cat-btn" id="cat-treats" onclick="setCategory('treats', this)">🧁</button>
-      <button class="cat-btn" id="cat-dishes" onclick="setCategory('dishes', this)">🍽️</button>
+      <button class="cat-btn" id="cat-dishes" onclick="setCategory('dishes', this)">
+        <svg viewBox="0 0 120 120" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#94a3b8" stroke-width="6"/>
+          <circle cx="60" cy="60" r="44" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="60" cy="60" r="34" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+        </svg>
+      </button>
       <button class="cat-btn" id="cat-guests" onclick="setCategory('guests', this)">🐻</button>
     </div>
 
@@ -480,6 +454,15 @@
   </div>
 
 <script>
+  const CUSTOM_SVGS = {
+    PLATE: `<svg viewBox="0 0 120 120" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#94a3b8" stroke-width="5"/>
+      <circle cx="60" cy="60" r="45" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+      <circle cx="60" cy="60" r="35" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5"/>
+      <path d="M 33 43 A 34 34 0 0 1 56 27" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    </svg>`
+  };
+
   const CATEGORIES = {
     fruits: {
       layer: 120,
@@ -495,7 +478,7 @@
     },
     dishes: {
       layer: 15,
-      items: ['🍽️', '🥣', '🥤', '☕', '🥄', '🍴', '🧺', '🧻']
+      items: ['PLATE', '🥣', '🥤', '☕', '🥄', '🍴', '🧺', '🧻']
     },
     guests: {
       layer: 65,
@@ -503,13 +486,80 @@
     }
   };
 
-  const SIZE_PX = [48, 72, 102];
+  const ANIMALS = new Set(['🐻', '🐰', '🐱', '🐶', '🦊', '🐼', '🐨', '🐸', '🐥', '🦋']);
+
+  const ITEM_SIZES = {
+    // Dishes & gear
+    'PLATE': 168,
+    '🧺': 142,
+    '🥣': 108,
+    '🫖': 84,
+    '🧻': 74,
+    '🥤': 72,
+    '🍴': 68,
+    '🥄': 64,
+    '☕': 60,
+
+    // Fruits & veggies
+    '🍉': 72,
+    '🌽': 62,
+    '🥦': 58,
+    '🥕': 58,
+    '🥒': 58,
+    '🍌': 56,
+    '🍇': 56,
+    '🍎': 48,
+    '🍊': 48,
+    '🍑': 48,
+    '🍓': 36,
+    '🍒': 36,
+
+    // Meals
+    '🍕': 64,
+    '🥪': 60,
+    '🍔': 58,
+    '🌮': 58,
+    '🌭': 58,
+    '🥐': 54,
+    '🥨': 52,
+    '🍙': 48,
+    '🧀': 48,
+    '🍣': 44,
+    '🥟': 42,
+    '🥚': 40,
+
+    // Treats & drinks
+    '🍿': 68,
+    '🥞': 66,
+    '🧇': 62,
+    '🥛': 62,
+    '🍦': 62,
+    '🧃': 58,
+    '🍰': 56,
+    '🧁': 48,
+    '🍩': 48,
+    '🍫': 48,
+    '🍪': 40,
+
+    // Animals & flowers
+    '🐻': 112,
+    '🐼': 112,
+    '🐨': 102,
+    '🦊': 102,
+    '🐶': 102,
+    '🐱': 98,
+    '🐰': 98,
+    '🐸': 84,
+    '🐥': 80,
+    '🦋': 54,
+    '🌻': 66,
+    '🌸': 46
+  };
 
   let currentScene = 'picnic';
   let currentCategory = 'fruits';
   let selectedItem = { emoji: '🍓', cat: 'fruits' };
-  let sizeIndex = 1;
-  let currentTool = 'stamp'; // 'stamp' | 'hand' | 'erase'
+  let currentTool = 'hand'; // 'hand' (place & move) | 'erase'
   let nextId = 1;
   let audioCtx = null;
 
@@ -524,6 +574,18 @@
   const itemsLayer = document.getElementById('items-layer');
   const fxLayer = document.getElementById('fx-layer');
   const itemTray = document.getElementById('item-tray');
+
+  function getItemSize(emoji) {
+    return ITEM_SIZES[emoji] || 56;
+  }
+
+  function setItemVisual(el, token) {
+    if (CUSTOM_SVGS[token]) {
+      el.innerHTML = CUSTOM_SVGS[token];
+    } else {
+      el.textContent = token;
+    }
+  }
 
   function playTone(freq, type = 'sine', dur = 0.16, vol = 0.14) {
     try {
@@ -575,18 +637,13 @@
     playTone(scene === 'picnic' ? 480 : 560, 'sine', 0.15);
   }
 
-  function setSize(idx, btn) {
-    if (btn) btn.blur();
-    sizeIndex = idx;
-    [0, 1, 2].forEach(i => {
-      document.getElementById(`btn-size-${i}`).classList.toggle('active', i === idx);
-    });
-    playTone(340 + idx * 110, 'sine', 0.12);
-  }
-
   function setTool(tool, btn) {
     if (btn) btn.blur();
-    currentTool = currentTool === tool ? 'stamp' : tool;
+    if (tool === 'erase') {
+      currentTool = currentTool === 'erase' ? 'hand' : 'erase';
+    } else {
+      currentTool = 'hand';
+    }
     updateToolUI();
     playTone(currentTool === 'erase' ? 240 : 420, 'triangle', 0.13);
   }
@@ -606,7 +663,7 @@
       document.getElementById(`cat-${k}`).classList.toggle('active', k === cat);
     });
     selectedItem = { emoji: CATEGORIES[cat].items[0], cat };
-    currentTool = 'stamp';
+    currentTool = 'hand';
     updateToolUI();
     playTone(460, 'sine', 0.12);
   }
@@ -617,14 +674,14 @@
     list.forEach((emoji, idx) => {
       const btn = document.createElement('button');
       btn.className = 'item-btn';
-      btn.textContent = emoji;
-      if (currentTool === 'stamp' && selectedItem.emoji === emoji && selectedItem.cat === currentCategory) {
+      setItemVisual(btn, emoji);
+      if (currentTool === 'hand' && selectedItem.emoji === emoji && selectedItem.cat === currentCategory) {
         btn.classList.add('selected');
       }
       btn.onclick = () => {
         btn.blur();
         selectedItem = { emoji, cat: currentCategory };
-        currentTool = 'stamp';
+        currentTool = 'hand';
         updateToolUI();
         playTone(360 + (idx % 6) * 45, 'sine', 0.11);
       };
@@ -645,15 +702,13 @@
 
   function addItemAt(xPct, yPct) {
     const cat = selectedItem.cat;
-    const baseSize = SIZE_PX[sizeIndex];
-    const scaleBoost = cat === 'dishes' ? 1.25 : (cat === 'guests' ? 1.15 : 1);
     const item = {
       id: nextId++,
       emoji: selectedItem.emoji,
       cat,
       x: xPct,
       y: yPct,
-      size: Math.round(baseSize * scaleBoost),
+      size: getItemSize(selectedItem.emoji),
       z: CATEGORIES[cat].layer + (nextId % 40)
     };
     sceneData[currentScene].push(item);
@@ -681,7 +736,7 @@
     const el = document.createElement('div');
     el.className = 'placed-item' + (animateIn ? ' pop-in' : '');
     el.dataset.id = item.id;
-    el.textContent = item.emoji;
+    setItemVisual(el, item.emoji);
     el.style.left = `${item.x}%`;
     el.style.top = `${item.y}%`;
     el.style.fontSize = `${item.size}px`;
@@ -730,11 +785,10 @@
         }
 
         // Tapped without dragging
-        if (currentTool === 'stamp' && item.cat === 'dishes' && selectedItem.cat !== 'dishes') {
-          // Stamp food directly on top of a plate or bowl!
+        if (currentTool === 'hand' && item.cat === 'dishes' && selectedItem.cat !== 'dishes') {
           const { xPct, yPct } = clientToPct(ue.clientX, ue.clientY);
           addItemAt(xPct, yPct);
-        } else if (item.cat === 'guests') {
+        } else if (ANIMALS.has(item.emoji)) {
           el.classList.remove('munch');
           el.offsetHeight;
           el.classList.add('munch');
@@ -766,7 +820,7 @@
   }
 
   sceneStage.addEventListener('pointerdown', (e) => {
-    if (currentTool !== 'stamp') return;
+    if (currentTool !== 'hand') return;
     if (e.target !== sceneStage && e.target !== itemsLayer) return;
     const { xPct, yPct } = clientToPct(e.clientX, e.clientY);
     addItemAt(xPct, yPct);
@@ -775,28 +829,19 @@
   function triggerFeast(btn) {
     if (btn) btn.blur();
     const list = sceneData[currentScene];
+    const animalItems = list.filter(it => ANIMALS.has(it.emoji));
     const notes = [523, 587, 659, 784, 880];
     notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.16, 0.14), i * 90));
 
-    if (!list.length) {
-      spawnFx(50, 50, '😋');
-      return;
-    }
-
-    const els = itemsLayer.querySelectorAll('.placed-item');
-    els.forEach((el, i) => {
-      const item = list.find(it => String(it.id) === el.dataset.id);
-      if (!item) return;
+    animalItems.forEach((item, i) => {
+      const el = itemsLayer.querySelector(`[data-id="${item.id}"]`);
+      if (!el) return;
       setTimeout(() => {
-        const cls = item.cat === 'guests' ? 'munch' : 'jiggle';
-        el.classList.remove('munch', 'jiggle');
+        el.classList.remove('munch');
         el.offsetHeight;
-        el.classList.add(cls);
-        if (item.cat === 'guests' || i % 2 === 0) {
-          const fx = item.cat === 'guests' ? '😋' : '💖';
-          spawnFx(item.x, item.y - 8, fx);
-        }
-      }, (i % 6) * 75);
+        el.classList.add('munch');
+        spawnFx(item.x, item.y - 8, '😋');
+      }, (i % 6) * 85);
     });
   }
 
@@ -817,13 +862,13 @@
     playTone(210, 'sawtooth', 0.18, 0.12);
   }
 
-  // Starter welcome setup on the picnic blanket
   function seedWelcome() {
     const starters = [
-      { emoji: '🐻', cat: 'guests', x: 24, y: 40, size: 84 },
-      { emoji: '🐰', cat: 'guests', x: 76, y: 40, size: 84 },
-      { emoji: '🍽️', cat: 'dishes', x: 50, y: 64, size: 92 },
-      { emoji: '🍓', cat: 'fruits', x: 50, y: 63, size: 64 }
+      { emoji: '🐻', cat: 'guests', x: 24, y: 40 },
+      { emoji: '🐰', cat: 'guests', x: 76, y: 40 },
+      { emoji: 'PLATE', cat: 'dishes', x: 50, y: 64 },
+      { emoji: '🥪', cat: 'meals', x: 47.2, y: 63.5 },
+      { emoji: '🍓', cat: 'fruits', x: 52.8, y: 65 }
     ];
     starters.forEach(s => {
       sceneData.picnic.push({
@@ -832,14 +877,14 @@
         cat: s.cat,
         x: s.x,
         y: s.y,
-        size: s.size,
+        size: getItemSize(s.emoji),
         z: CATEGORIES[s.cat].layer + nextId
       });
     });
   }
 
   seedWelcome();
-  renderTray();
+  updateToolUI();
   renderItems();
 </script>
 </body>
