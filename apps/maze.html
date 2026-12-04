@@ -23,20 +23,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 16px;
+    padding: 0 20px;
     flex-shrink: 0;
   }
 
   .mode-btn {
-    width: 96px;
-    height: 68px;
+    min-width: 84px;
+    height: 66px;
+    padding: 0 14px;
     border-radius: 18px;
     background: #ffffff;
     border: 4px solid #0284c7;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 36px;
+    gap: 6px;
+    font-size: 30px;
     font-weight: 900;
     color: #0369a1;
     cursor: pointer;
@@ -57,15 +60,15 @@
   }
 
   .tool-btn {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     border-radius: 18px;
     background: #ffffff;
     border: 4px solid #94a3b8;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 34px;
+    font-size: 32px;
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     transition: transform 0.1s;
@@ -78,15 +81,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 36px;
-    padding: 24px 36px;
+    gap: 30px;
+    padding: 18px 28px;
     overflow: hidden;
   }
 
   /* Maze Board */
   #grid-frame {
     --grid-size: 5;
-    --board-px: min(74vh, 48vw);
+    --board-px: min(76vh, 46vw);
     width: var(--board-px);
     height: var(--board-px);
     background: #ffffff;
@@ -120,14 +123,29 @@
     justify-content: center;
     border: 1px solid #e2e8f0;
     background: #ffffff;
-    font-size: calc(var(--board-px) / var(--grid-size) * 0.58);
+    font-size: calc(var(--board-px) / var(--grid-size) * 0.56);
     line-height: 1;
+    position: relative;
     transition: background-color 0.2s;
   }
   .cell.alt { background: #f8fafc; }
+  .cell.wall-forest { background: #dcfce7; border-color: #bbf7d0; }
+  .cell.path-tile { background: #fffbeb; border-color: #fde68a; }
   .cell.start { background: #ecfeff; }
   .cell.visited { background: #dbeafe; }
   .cell.goal { background: #fef9c3; }
+  .cell.pad-blue { background: #bfdbfe; border-color: #60a5fa; }
+  .cell.pad-purple { background: #e9d5ff; border-color: #c084fc; }
+  .cell.mystery { background: #fef3c7; }
+
+  .cell.reveal-pop {
+    animation: revealPop 0.32s ease;
+  }
+  @keyframes revealPop {
+    0% { transform: scale(0.5); }
+    65% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
 
   #robot {
     position: absolute;
@@ -136,11 +154,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: calc(var(--board-px) / var(--grid-size) * 0.62);
+    font-size: calc(var(--board-px) / var(--grid-size) * 0.6);
     line-height: 1;
     pointer-events: none;
     transition: left 0.26s ease, top 0.26s ease;
     z-index: 5;
+  }
+
+  #robot-dir {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    font-size: calc(var(--board-px) / var(--grid-size) * 0.28);
+    background: rgba(255,255,255,0.92);
+    border: 2px solid #0284c7;
+    border-radius: 50%;
+    width: calc(var(--board-px) / var(--grid-size) * 0.38);
+    height: calc(var(--board-px) / var(--grid-size) * 0.38);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
   }
 
   #robot.bump {
@@ -153,39 +187,154 @@
     75% { transform: translate(-6px, 0); }
   }
 
-  /* Coding Panel */
-  #code-panel {
-    width: min(42vw, 500px);
-    height: min(74vh, 560px);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+  #robot.hop {
+    animation: robotHop 0.32s ease;
+  }
+  @keyframes robotHop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.18); }
   }
 
+  #robot.action-pop {
+    animation: actionPop 0.28s ease;
+  }
+  @keyframes actionPop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.24); }
+  }
+
+  /* Coding Panel */
+  #code-panel {
+    width: min(46vw, 560px);
+    height: min(76vh, 620px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #status-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    padding: 6px 16px;
+    border-radius: 14px;
+    background: #eff6ff;
+    border: 3px solid #93c5fd;
+    font-size: 24px;
+    font-weight: 900;
+    color: #0369a1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-pill.warn {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+  .status-pill.full {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+
+  /* Rules Box (Modes 5 & 6) */
+  #rules-box {
+    display: none;
+    background: #f5f3ff;
+    border: 4px solid #c4b5fd;
+    border-radius: 18px;
+    padding: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow-y: auto;
+    min-height: 92px;
+    max-height: 150px;
+    flex-shrink: 0;
+  }
+  #rules-box.expanded {
+    flex: 1;
+    max-height: none;
+  }
+
+  .rule-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 12px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 3px solid #a78bfa;
+    font-size: 30px;
+    font-weight: 900;
+    color: #4c1d95;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+    transition: transform 0.14s, background-color 0.14s, border-color 0.14s;
+  }
+  .rule-card.triggered {
+    background: #bbf7d0;
+    border-color: #16a34a;
+    transform: scale(1.08);
+  }
+  .rule-card.error {
+    background: #fee2e2;
+    border-color: #ef4444;
+    transform: scale(1.06);
+  }
+  .rule-arrow {
+    font-size: 22px;
+    color: #7c3aed;
+  }
+  .rule-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+  }
+  .rule-del:active { transform: scale(0.88); }
+
+  /* Program Box (Modes 1, 2, 3, 4, 6) */
   #program-box {
     flex: 1;
     background: #ffffff;
     border: 4px solid #93c5fd;
-    border-radius: 20px;
-    padding: 16px;
+    border-radius: 18px;
+    padding: 12px;
     box-shadow: inset 0 4px 10px rgba(0,0,0,0.08);
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
     gap: 10px;
     overflow-y: auto;
+    min-height: 110px;
   }
 
   .step-tile {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     border-radius: 14px;
     background: #eff6ff;
     border: 3px solid #93c5fd;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
+    font-size: 30px;
+    cursor: pointer;
     transition: transform 0.15s, background-color 0.15s, border-color 0.15s;
   }
   .step-tile.active {
@@ -202,26 +351,162 @@
     border-color: #ef4444;
   }
 
+  /* Loop Block Container */
+  .loop-block {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 16px;
+    background: #fff7ed;
+    border: 3px solid #fb923c;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  }
+  .loop-block.editing {
+    border-color: #0284c7;
+    border-style: dashed;
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.22);
+    background: #f0f9ff;
+  }
+  .loop-block.running {
+    border-color: #ca8a04;
+    background: #fef9c3;
+  }
+
+  .loop-count-btn {
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #f97316;
+    border: 3px solid #c2410c;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .loop-count-btn:active { transform: scale(0.92); }
+
+  .loop-body {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .loop-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 3px dashed #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #94a3b8;
+  }
+
+  .loop-done-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #22c55e;
+    border: 3px solid #15803d;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .loop-done-btn:active { transform: scale(0.9); }
+
+  .step-tile.in-loop {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+
+  /* Controls */
   #controls {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     flex-shrink: 0;
   }
 
   .control-row {
     display: flex;
     justify-content: center;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Conditional Rule Builder */
+  #cond-builder {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: #f5f3ff;
+    border: 3px solid #ddd6fe;
+    border-radius: 16px;
+    padding: 8px 10px;
+  }
+
+  .cond-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .strip-tag {
+    font-size: 20px;
+    font-weight: 900;
+    color: #6d28d9;
+    min-width: 34px;
+    text-align: center;
+  }
+
+  .cond-btn, .act-btn {
+    width: 58px;
+    height: 54px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 3px solid #a78bfa;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  }
+  .cond-btn:active, .act-btn:active { transform: scale(0.9); }
+  .cond-btn.selected {
+    background: #7c3aed;
+    border-color: #4c1d95;
+    transform: scale(1.1);
+  }
+  .cond-btn.pulse {
+    animation: bumpShake 0.3s ease;
+    border-color: #ef4444;
   }
 
   .dir-btn {
     flex: 1;
-    height: 76px;
-    border-radius: 18px;
+    height: 66px;
+    border-radius: 16px;
     background: #ffffff;
     border: 4px solid #0284c7;
-    font-size: 38px;
+    font-size: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -231,12 +516,18 @@
   }
   .dir-btn:active { transform: scale(0.92); }
 
+  #btn-loop {
+    background: #fff7ed;
+    border-color: #ea580c;
+    display: none;
+  }
+
   .action-btn {
-    height: 76px;
-    border-radius: 18px;
+    height: 66px;
+    border-radius: 16px;
     border: 4px solid #94a3b8;
     background: #ffffff;
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 900;
     display: flex;
     align-items: center;
@@ -248,7 +539,7 @@
   .action-btn:active { transform: scale(0.92); }
 
   #btn-undo, #btn-clear {
-    width: 88px;
+    width: 84px;
   }
 
   #btn-run {
@@ -256,7 +547,7 @@
     background: #22c55e;
     border-color: #15803d;
     color: #ffffff;
-    font-size: 38px;
+    font-size: 36px;
   }
 
   /* Feedback Overlay */
@@ -278,6 +569,9 @@
     <button class="mode-btn active" id="btn-m1" onclick="setMode(1, this)">1</button>
     <button class="mode-btn" id="btn-m2" onclick="setMode(2, this)">2</button>
     <button class="mode-btn" id="btn-m3" onclick="setMode(3, this)">3</button>
+    <button class="mode-btn" id="btn-m4" onclick="setMode(4, this)">4 🔁</button>
+    <button class="mode-btn" id="btn-m5" onclick="setMode(5, this)">5 ❓</button>
+    <button class="mode-btn" id="btn-m6" onclick="setMode(6, this)">6 ⚙️</button>
     <div class="toolbar-divider"></div>
     <button class="tool-btn" id="btn-new" onclick="newMaze(this)">🔄</button>
   </div>
@@ -286,22 +580,42 @@
     <div id="grid-frame">
       <div id="grid-stage">
         <div id="grid"></div>
-        <div id="robot">🤖</div>
+        <div id="robot">🤖<span id="robot-dir"></span></div>
       </div>
     </div>
 
     <div id="code-panel">
-      <div id="program-box"></div>
+      <div id="status-bar">
+        <div class="status-pill" id="limit-pill">🧱 0 / 4</div>
+      </div>
+
+      <div id="rules-box"></div>
+
+      <div id="program-box" onclick="onProgramBoxClick(event)"></div>
+
       <div id="controls">
-        <div class="control-row">
-          <button class="dir-btn" onclick="addCommand('L', this)">⬅️</button>
-          <button class="dir-btn" onclick="addCommand('U', this)">⬆️</button>
-          <button class="dir-btn" onclick="addCommand('D', this)">⬇️</button>
-          <button class="dir-btn" onclick="addCommand('R', this)">➡️</button>
+        <div id="cond-builder">
+          <div class="cond-strip">
+            <span class="strip-tag">IF</span>
+            <div class="cond-strip" id="cond-sensors"></div>
+          </div>
+          <div class="cond-strip">
+            <span class="strip-tag">➔</span>
+            <div class="cond-strip" id="cond-actions"></div>
+          </div>
         </div>
+
+        <div class="control-row" id="move-row">
+          <button class="dir-btn" onclick="addMove('L', this)">⬅️</button>
+          <button class="dir-btn" onclick="addMove('U', this)">⬆️</button>
+          <button class="dir-btn" onclick="addMove('D', this)">⬇️</button>
+          <button class="dir-btn" onclick="addMove('R', this)">➡️</button>
+          <button class="dir-btn" id="btn-loop" onclick="addLoop(this)">🔁</button>
+        </div>
+
         <div class="control-row">
-          <button class="action-btn" id="btn-undo" onclick="undoCommand(this)">⌫</button>
-          <button class="action-btn" id="btn-clear" onclick="clearCommands(this)">🗑️</button>
+          <button class="action-btn" id="btn-undo" onclick="undoAction(this)">⌫</button>
+          <button class="action-btn" id="btn-clear" onclick="clearAll(this)">🗑️</button>
           <button class="action-btn" id="btn-run" onclick="runProgram(this)">▶️</button>
         </div>
       </div>
@@ -313,9 +627,10 @@
 <script>
   const FEEDBACK_MS = 2000;
   const STEP_MS = 320;
-  const MAX_COMMANDS = 24;
+  const MAX_CLASSIC_COMMANDS = 24;
+  const MAX_LOOP_BODY = 4;
 
-  const MODES = {
+  const CLASSIC_MODES = {
     1: { size: 5, rocks: 4,  minDist: 4,  maxDist: 6,  minTurns: 1 },
     2: { size: 6, rocks: 10, minDist: 7,  maxDist: 10, minTurns: 2 },
     3: { size: 7, rocks: 16, minDist: 10, maxDist: 14, minTurns: 2 }
@@ -328,12 +643,141 @@
     R: { dr: 0,  dc: 1,  icon: '➡️' }
   };
 
+  const HAZARD_DEF = {
+    water: { icon: '💧', requiredAction: 'jump' },
+    rock:  { icon: '🪨', requiredAction: 'smash' },
+    gem:   { icon: '💎', requiredAction: 'grab' }
+  };
+
+  const PAD_DEF = {
+    padB: { icon: '🟦', cellClass: 'pad-blue' },
+    padP: { icon: '🟪', cellClass: 'pad-purple' }
+  };
+
+  const ACTION_ICONS = {
+    jump:  '🦘',
+    smash: '🔨',
+    grab:  '✋',
+    U: '⬆️',
+    D: '⬇️',
+    L: '⬅️',
+    R: '➡️'
+  };
+
+  // Canonical 7x7 Loop Templates (Modes 4 & 6)
+  const LOOP_TEMPLATES = [
+    // T1: Straight 6-step run -> 🔁 6x [dir] (2 blocks)
+    {
+      build: () => {
+        const row = r(1, 5);
+        return { path: Array.from({ length: 7 }, (_, i) => [row, i]), maxBlocks: 3 };
+      }
+    },
+    // T2: Staircase 4x -> 🔁 4x [R, D] (3 blocks)
+    {
+      build: () => ({
+        path: [[1,1],[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5]],
+        maxBlocks: 4
+      })
+    },
+    // T3: Staircase 5x -> 🔁 5x [R, D] (3 blocks)
+    {
+      build: () => ({
+        path: [[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[3,4],[3,5],[4,5],[4,6],[5,6]],
+        maxBlocks: 4
+      })
+    },
+    // T4: L-Corridor 4x4 -> 🔁 4x [R], 🔁 4x [D] (4 blocks)
+    {
+      build: () => ({
+        path: [[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5]],
+        maxBlocks: 5
+      })
+    },
+    // T5: Big L-Corridor 5x5 -> 🔁 5x [R], 🔁 5x [D] (4 blocks)
+    {
+      build: () => ({
+        path: [[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]],
+        maxBlocks: 5
+      })
+    },
+    // T6: Double-step staircase -> 🔁 3x [R, R, D] (4 blocks)
+    {
+      build: () => ({
+        path: [[1,0],[1,1],[1,2],[2,2],[2,3],[2,4],[3,4],[3,5],[3,6],[4,6]],
+        maxBlocks: 5
+      })
+    },
+    // T7: U-Snake -> 🔁 4x [R], D, D, 🔁 4x [L] (6 blocks)
+    {
+      build: () => ({
+        path: [[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[3,4],[3,3],[3,2],[3,1]],
+        maxBlocks: 7
+      })
+    }
+  ];
+
+  // Canonical 7x7 Conditional Track Templates (Mode 5)
+  const COND_TEMPLATES = [
+    // Straight run (0 pads, 3 hazard types)
+    {
+      path: [[3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6]],
+      pads: []
+    },
+    // L-track (1 blue pad)
+    {
+      path: [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5]],
+      pads: [{ idx: 5, type: 'padB' }]
+    },
+    // S-track (blue + purple pad)
+    {
+      path: [[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],
+      pads: [{ idx: 3, type: 'padB' }, { idx: 6, type: 'padP' }]
+    },
+    // Multi-turn Stair Track (2 blue + 2 purple pads, consistent exit dirs!)
+    {
+      path: [[0,0],[0,1],[0,2],[1,2],[2,2],[3,2],[3,3],[3,4],[4,4],[5,4],[6,4],[6,5],[6,6]],
+      pads: [
+        { idx: 2, type: 'padB' },
+        { idx: 5, type: 'padP' },
+        { idx: 7, type: 'padB' },
+        { idx: 10, type: 'padP' }
+      ]
+    },
+    // U-track (blue + purple pad)
+    {
+      path: [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1]],
+      pads: [{ idx: 5, type: 'padB' }, { idx: 9, type: 'padP' }]
+    },
+    // Zig-zag (blue + purple pad)
+    {
+      path: [[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[1,2],[1,3],[1,4],[1,5],[1,6]],
+      pads: [{ idx: 2, type: 'padB' }, { idx: 6, type: 'padP' }]
+    }
+  ];
+
   let currentMode = 1;
   let gridSize = 5;
   let startPos = { r: 0, c: 0 };
+  let startDir = 'R';
   let goalPos = { r: 4, c: 4 };
-  let rockSet = new Set();
-  let commands = [];
+  let maxBlocks = MAX_CLASSIC_COMMANDS;
+
+  // Board tile state
+  // Cell object: { kind: 'empty'|'wall'|'path'|'start'|'goal', item: null|'water'|'rock'|'gem'|'mystery'|'padB'|'padP' }
+  let initialGrid = [];
+  let liveGrid = [];
+  let puzzleHazards = []; // hazard types present in current Mode 5/6 puzzle
+  let puzzleSensors = []; // sensor keys shown in IF builder
+  let puzzleHasPads = false;
+
+  // Program & Rules state
+  let program = [];         // [{ type: 'move', dir } | { type: 'loop', count, body: [...] }]
+  let activeLoopIdx = null;
+  let rules = [];           // [{ cond: 'water'|'rock'|'gem'|'padB'|'padP', action: 'jump'|'smash'|'grab'|'U'|'D'|'L'|'R' }]
+  let selectedCond = null;
+
+  let lastTemplateIdx = -1;
   let isRunning = false;
   let isFeedbackShowing = false;
   let audioCtx = null;
@@ -341,14 +785,23 @@
   const gridFrame = document.getElementById('grid-frame');
   const gridEl = document.getElementById('grid');
   const robotEl = document.getElementById('robot');
+  const robotDirEl = document.getElementById('robot-dir');
+  const statusBar = document.getElementById('status-bar');
+  const limitPill = document.getElementById('limit-pill');
+  const rulesBox = document.getElementById('rules-box');
   const programBox = document.getElementById('program-box');
+  const condBuilder = document.getElementById('cond-builder');
+  const condSensorsEl = document.getElementById('cond-sensors');
+  const condActionsEl = document.getElementById('cond-actions');
+  const moveRow = document.getElementById('move-row');
+  const btnLoop = document.getElementById('btn-loop');
   const feedbackOverlay = document.getElementById('feedback-overlay');
 
   const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const key = (row, col) => `${row},${col}`;
   const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
-  function playTone(freq, type = 'sine', dur = 0.18) {
+  function playTone(freq, type = 'sine', dur = 0.16) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -363,6 +816,40 @@
       osc.start();
       osc.stop(audioCtx.currentTime + dur);
     } catch (e) {}
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = r(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function transformCoords(coords, size) {
+    const flipH = Math.random() < 0.5;
+    const flipV = Math.random() < 0.5;
+    const transpose = Math.random() < 0.5;
+    return coords.map(([row, col]) => {
+      let nr = flipV ? size - 1 - row : row;
+      let nc = flipH ? size - 1 - col : col;
+      if (transpose) [nr, nc] = [nc, nr];
+      return [nr, nc];
+    });
+  }
+
+  function dirBetween(p1, p2) {
+    const dr = p2[0] - p1[0];
+    const dc = p2[1] - p1[1];
+    if (dr === -1) return 'U';
+    if (dr === 1) return 'D';
+    if (dc === -1) return 'L';
+    return 'R';
+  }
+
+  function cloneGrid(g) {
+    return g.map(row => row.map(cell => ({ ...cell })));
   }
 
   function bfsDistance(size, start, goal, rocks) {
@@ -397,22 +884,33 @@
   }
 
   function hasSimpleLPath(start, goal, rocks) {
-    const corner1Clear = !rocks.has(key(start.r, goal.c)) &&
+    const c1 = !rocks.has(key(start.r, goal.c)) &&
       lineClear(start.r, start.c, start.r, goal.c, rocks) &&
       lineClear(start.r, goal.c, goal.r, goal.c, rocks);
-    const corner2Clear = !rocks.has(key(goal.r, start.c)) &&
+    const c2 = !rocks.has(key(goal.r, start.c)) &&
       lineClear(start.r, start.c, goal.r, start.c, rocks) &&
       lineClear(goal.r, start.c, goal.r, goal.c, rocks);
-    return corner1Clear || corner2Clear;
+    return c1 || c2;
   }
 
-  function generateMaze() {
-    const cfg = MODES[currentMode];
+  function pickTemplateIndex(length) {
+    let idx = r(0, length - 1);
+    if (length > 1) {
+      while (idx === lastTemplateIdx) idx = r(0, length - 1);
+    }
+    lastTemplateIdx = idx;
+    return idx;
+  }
+
+  function generateClassicMaze() {
+    const cfg = CLASSIC_MODES[currentMode];
     gridSize = cfg.size;
-    gridFrame.style.setProperty('--grid-size', gridSize);
+    maxBlocks = MAX_CLASSIC_COMMANDS;
+    puzzleHazards = [];
+    puzzleSensors = [];
+    puzzleHasPads = false;
 
     let best = null;
-
     for (let attempt = 0; attempt < 250; attempt++) {
       const start = { r: r(0, gridSize - 1), c: r(0, gridSize - 1) };
       const goal = { r: r(0, gridSize - 1), c: r(0, gridSize - 1) };
@@ -425,9 +923,8 @@
         tries++;
         const rr = r(0, gridSize - 1);
         const rc = r(0, gridSize - 1);
-        const k = key(rr, rc);
         if ((rr === start.r && rc === start.c) || (rr === goal.r && rc === goal.c)) continue;
-        rocks.add(k);
+        rocks.add(key(rr, rc));
       }
 
       const dist = bfsDistance(gridSize, start, goal, rocks);
@@ -436,7 +933,6 @@
       if (!best || Math.abs(dist - cfg.minDist) < Math.abs(best.dist - cfg.minDist)) {
         best = { start, goal, rocks, dist };
       }
-
       if (dist >= cfg.minDist && dist <= cfg.maxDist) {
         if (cfg.minTurns >= 2 && hasSimpleLPath(start, goal, rocks)) continue;
         best = { start, goal, rocks, dist };
@@ -446,35 +942,231 @@
 
     startPos = best.start;
     goalPos = best.goal;
-    rockSet = best.rocks;
-    commands = [];
+    startDir = 'R';
+
+    initialGrid = Array.from({ length: gridSize }, (_, row) =>
+      Array.from({ length: gridSize }, (_, col) => {
+        if (row === startPos.r && col === startPos.c) return { kind: 'start', item: null };
+        if (row === goalPos.r && col === goalPos.c) return { kind: 'goal', item: null };
+        if (best.rocks.has(key(row, col))) return { kind: 'wall', item: 'classicRock' };
+        return { kind: 'empty', item: null };
+      })
+    );
+  }
+
+  function generateLoopMaze(withConditionals) {
+    gridSize = 7;
+    const tplIdx = pickTemplateIndex(LOOP_TEMPLATES.length);
+    const built = LOOP_TEMPLATES[tplIdx].build();
+    const path = transformCoords(built.path, gridSize);
+    maxBlocks = built.maxBlocks;
+
+    startPos = { r: path[0][0], c: path[0][1] };
+    goalPos = { r: path[path.length - 1][0], c: path[path.length - 1][1] };
+    startDir = dirBetween(path[0], path[1]);
+
+    const pathSet = new Set(path.map(([pr, pc]) => key(pr, pc)));
+
+    if (!withConditionals) {
+      // Mode 4: classic style with rocks blocking adjacent off-path cells so shortcuts aren't possible
+      puzzleHazards = [];
+      puzzleSensors = [];
+      puzzleHasPads = false;
+
+      initialGrid = Array.from({ length: gridSize }, (_, row) =>
+        Array.from({ length: gridSize }, (_, col) => {
+          const k = key(row, col);
+          if (row === startPos.r && col === startPos.c) return { kind: 'start', item: null };
+          if (row === goalPos.r && col === goalPos.c) return { kind: 'goal', item: null };
+          if (pathSet.has(k)) return { kind: 'empty', item: null };
+
+          const adjToPath = Object.values(DIRS).some(d => pathSet.has(key(row + d.dr, col + d.dc)));
+          if (adjToPath) return { kind: 'wall', item: 'classicRock' };
+          return { kind: 'empty', item: null };
+        })
+      );
+    } else {
+      // Mode 6: forest corridor with visible hazards + mystery tiles
+      puzzleHasPads = false;
+      const allHazards = shuffle(['water', 'rock', 'gem']);
+      puzzleHazards = allHazards.slice(0, 2);
+      puzzleSensors = [...puzzleHazards];
+
+      initialGrid = Array.from({ length: gridSize }, (_, row) =>
+        Array.from({ length: gridSize }, (_, col) => {
+          const k = key(row, col);
+          if (row === startPos.r && col === startPos.c) return { kind: 'start', item: null };
+          if (row === goalPos.r && col === goalPos.c) return { kind: 'goal', item: null };
+          if (pathSet.has(k)) return { kind: 'path', item: null };
+          return { kind: 'wall', item: 'tree' };
+        })
+      );
+
+      // Place 1 visible of each hazard + 2-3 mystery tiles along interior path
+      const interior = path.slice(1, -1);
+      const slots = shuffle(interior);
+      puzzleHazards.forEach((hz, i) => {
+        if (slots[i]) initialGrid[slots[i][0]][slots[i][1]].item = hz;
+      });
+      const mysteryCount = Math.min(3, Math.max(2, slots.length - puzzleHazards.length - 1));
+      for (let i = 0; i < mysteryCount; i++) {
+        const cell = slots[puzzleHazards.length + i];
+        if (cell) initialGrid[cell[0]][cell[1]].item = 'mystery';
+      }
+    }
+  }
+
+  function generateCondMaze() {
+    gridSize = 7;
+    maxBlocks = 0;
+    const tplIdx = pickTemplateIndex(COND_TEMPLATES.length);
+    const tpl = COND_TEMPLATES[tplIdx];
+    const path = transformCoords(tpl.path, gridSize);
+
+    startPos = { r: path[0][0], c: path[0][1] };
+    goalPos = { r: path[path.length - 1][0], c: path[path.length - 1][1] };
+    startDir = dirBetween(path[0], path[1]);
+
+    const pathSet = new Set(path.map(([pr, pc]) => key(pr, pc)));
+    const padIndexMap = new Map();
+    const usedPadTypes = [];
+    tpl.pads.forEach(p => {
+      padIndexMap.set(p.idx, p.type);
+      if (!usedPadTypes.includes(p.type)) usedPadTypes.push(p.type);
+    });
+
+    puzzleHasPads = usedPadTypes.length > 0;
+    const hazardCount = puzzleHasPads ? 2 : 3;
+    puzzleHazards = shuffle(['water', 'rock', 'gem']).slice(0, hazardCount);
+    puzzleSensors = [...puzzleHazards, ...usedPadTypes];
+
+    initialGrid = Array.from({ length: gridSize }, (_, row) =>
+      Array.from({ length: gridSize }, (_, col) => {
+        const k = key(row, col);
+        if (row === startPos.r && col === startPos.c) return { kind: 'start', item: null };
+        if (row === goalPos.r && col === goalPos.c) return { kind: 'goal', item: null };
+        if (pathSet.has(k)) return { kind: 'path', item: null };
+        return { kind: 'wall', item: 'tree' };
+      })
+    );
+
+    const eligible = [];
+    for (let i = 1; i < path.length - 1; i++) {
+      const [pr, pc] = path[i];
+      if (padIndexMap.has(i)) {
+        initialGrid[pr][pc].item = padIndexMap.get(i);
+      } else {
+        eligible.push([pr, pc]);
+      }
+    }
+
+    const slots = shuffle(eligible);
+    puzzleHazards.forEach((hz, i) => {
+      if (slots[i]) initialGrid[slots[i][0]][slots[i][1]].item = hz;
+    });
+
+    const mysteryCount = Math.min(3, Math.max(2, slots.length - puzzleHazards.length));
+    for (let i = 0; i < mysteryCount; i++) {
+      const cell = slots[puzzleHazards.length + i];
+      if (cell) initialGrid[cell[0]][cell[1]].item = 'mystery';
+    }
+  }
+
+  function updateModeLayout() {
+    const isLoopMode = currentMode === 4 || currentMode === 6;
+    const isCondMode = currentMode === 5 || currentMode === 6;
+    const hasMoveProgram = currentMode !== 5;
+
+    statusBar.style.display = (isLoopMode || currentMode === 5) ? 'flex' : 'none';
+    rulesBox.style.display = isCondMode ? 'flex' : 'none';
+    rulesBox.classList.toggle('expanded', currentMode === 5);
+
+    programBox.style.display = hasMoveProgram ? 'flex' : 'none';
+    condBuilder.style.display = isCondMode ? 'flex' : 'none';
+    moveRow.style.display = hasMoveProgram ? 'flex' : 'none';
+    btnLoop.style.display = isLoopMode ? 'flex' : 'none';
+    robotDirEl.style.display = currentMode === 5 ? 'flex' : 'none';
+  }
+
+  function generateMaze() {
+    if (currentMode <= 3) generateClassicMaze();
+    else if (currentMode === 4) generateLoopMaze(false);
+    else if (currentMode === 5) generateCondMaze();
+    else generateLoopMaze(true);
+
+    gridFrame.style.setProperty('--grid-size', gridSize);
+    liveGrid = cloneGrid(initialGrid);
+    program = [];
+    activeLoopIdx = null;
+    rules = [];
+    selectedCond = puzzleSensors[0] || null;
+
+    updateModeLayout();
     renderGrid();
-    renderCommands();
+    renderCondBuilder();
+    renderRules();
+    renderProgram();
+    updateStatusBar();
+    setRobotDirIcon(startDir);
     placeRobot(startPos.r, startPos.c, true);
     window.focus();
+  }
+
+  function getCellDisplay(cell) {
+    if (cell.kind === 'goal') return '⭐';
+    if (cell.item === 'classicRock') return '🪨';
+    if (cell.item === 'tree') return '🌲';
+    if (cell.item === 'mystery') return '❓';
+    if (cell.item && HAZARD_DEF[cell.item]) return HAZARD_DEF[cell.item].icon;
+    if (cell.item && PAD_DEF[cell.item]) return PAD_DEF[cell.item].icon;
+    return '';
   }
 
   function renderGrid() {
     gridEl.innerHTML = '';
     for (let row = 0; row < gridSize; row++) {
       for (let col = 0; col < gridSize; col++) {
+        const cellData = liveGrid[row][col];
         const cell = document.createElement('div');
         cell.className = 'cell';
         cell.id = `cell-${row}-${col}`;
-        if ((row + col) % 2 === 1) cell.classList.add('alt');
 
-        if (row === startPos.r && col === startPos.c) {
-          cell.classList.add('start');
-        } else if (row === goalPos.r && col === goalPos.c) {
-          cell.classList.add('goal');
-          cell.textContent = '⭐';
-        } else if (rockSet.has(key(row, col))) {
-          cell.textContent = '🪨';
+        if (cellData.kind === 'wall' && cellData.item === 'tree') {
+          cell.classList.add('wall-forest');
+        } else if (cellData.kind === 'path') {
+          cell.classList.add('path-tile');
+        } else if ((row + col) % 2 === 1) {
+          cell.classList.add('alt');
         }
 
+        if (cellData.kind === 'start') cell.classList.add('start');
+        if (cellData.kind === 'goal') cell.classList.add('goal');
+        if (cellData.item === 'mystery') cell.classList.add('mystery');
+        if (cellData.item && PAD_DEF[cellData.item]) {
+          cell.classList.add(PAD_DEF[cellData.item].cellClass);
+        }
+
+        cell.textContent = getCellDisplay(cellData);
         gridEl.appendChild(cell);
       }
     }
+  }
+
+  function refreshCellEl(row, col, pop = false) {
+    const el = document.getElementById(`cell-${row}-${col}`);
+    if (!el) return;
+    const cellData = liveGrid[row][col];
+    el.classList.remove('mystery', 'reveal-pop');
+    if (cellData.item === 'mystery') el.classList.add('mystery');
+    el.textContent = getCellDisplay(cellData);
+    if (pop) {
+      el.offsetHeight;
+      el.classList.add('reveal-pop');
+    }
+  }
+
+  function setRobotDirIcon(dir) {
+    robotDirEl.textContent = DIRS[dir].icon;
   }
 
   function placeRobot(row, col, instant = false) {
@@ -487,52 +1179,368 @@
     }
   }
 
-  function clearVisited() {
-    gridEl.querySelectorAll('.cell.visited').forEach(el => el.classList.remove('visited'));
+  function countBlocks() {
+    let total = 0;
+    for (const item of program) {
+      if (item.type === 'move') total += 1;
+      else if (item.type === 'loop') total += 1 + item.body.length;
+    }
+    return total;
   }
 
-  function renderCommands(activeIndex = -1, errorIndex = -1) {
-    programBox.innerHTML = '';
-    commands.forEach((cmd, idx) => {
-      const tile = document.createElement('div');
-      tile.className = 'step-tile';
-      if (idx === errorIndex) tile.classList.add('error');
-      else if (idx === activeIndex) tile.classList.add('active');
-      else if (activeIndex > -1 && idx < activeIndex) tile.classList.add('done');
-      tile.textContent = DIRS[cmd].icon;
-      programBox.appendChild(tile);
+  function updateStatusBar() {
+    if (currentMode === 5) {
+      limitPill.className = 'status-pill';
+      limitPill.textContent = `🤖 ${DIRS[startDir].icon} ... ⭐`;
+      return;
+    }
+    if (currentMode === 4 || currentMode === 6) {
+      const used = countBlocks();
+      limitPill.textContent = `🧱 ${used} / ${maxBlocks}`;
+      limitPill.className = 'status-pill';
+      if (used >= maxBlocks) limitPill.classList.add('full');
+      else if (used === maxBlocks - 1) limitPill.classList.add('warn');
+    }
+  }
+
+  function renderCondBuilder() {
+    if (currentMode !== 5 && currentMode !== 6) return;
+
+    condSensorsEl.innerHTML = '';
+    puzzleSensors.forEach(sensor => {
+      const btn = document.createElement('button');
+      btn.className = 'cond-btn';
+      if (selectedCond === sensor) btn.classList.add('selected');
+      btn.textContent = HAZARD_DEF[sensor] ? HAZARD_DEF[sensor].icon : PAD_DEF[sensor].icon;
+      btn.onclick = () => {
+        btn.blur();
+        if (isRunning || isFeedbackShowing) return;
+        selectedCond = sensor;
+        renderCondBuilder();
+        playTone(460, 'sine', 0.12);
+        window.focus();
+      };
+      condSensorsEl.appendChild(btn);
     });
+
+    condActionsEl.innerHTML = '';
+    const actions = ['jump', 'smash', 'grab'];
+    if (puzzleHasPads) actions.push('L', 'U', 'D', 'R');
+
+    actions.forEach(act => {
+      const btn = document.createElement('button');
+      btn.className = 'act-btn';
+      btn.textContent = ACTION_ICONS[act];
+      btn.onclick = () => {
+        btn.blur();
+        addRuleAction(act);
+      };
+      condActionsEl.appendChild(btn);
+    });
+  }
+
+  function addRuleAction(action) {
+    if (isRunning || isFeedbackShowing) return;
+    if (!selectedCond) {
+      condSensorsEl.querySelectorAll('.cond-btn').forEach(el => {
+        el.classList.remove('pulse');
+        el.offsetHeight;
+        el.classList.add('pulse');
+      });
+      playTone(180, 'sawtooth', 0.14);
+      return;
+    }
+
+    const existing = rules.find(rule => rule.cond === selectedCond);
+    if (existing) {
+      existing.action = action;
+    } else {
+      rules.push({ cond: selectedCond, action });
+    }
+
+    // Auto-select next unmapped sensor for fast building
+    const nextUnmapped = puzzleSensors.find(s => !rules.some(rule => rule.cond === s));
+    if (nextUnmapped) selectedCond = nextUnmapped;
+
+    renderRules();
+    renderCondBuilder();
+    playTone(540, 'sine', 0.14);
+    window.focus();
+  }
+
+  function removeRule(cond) {
+    if (isRunning || isFeedbackShowing) return;
+    rules = rules.filter(rule => rule.cond !== cond);
+    selectedCond = cond;
+    renderRules();
+    renderCondBuilder();
+    playTone(260, 'triangle', 0.14);
+    window.focus();
+  }
+
+  function renderRules(triggeredCond = null, errorCond = null) {
+    if (currentMode !== 5 && currentMode !== 6) return;
+    rulesBox.innerHTML = '';
+
+    rules.forEach(rule => {
+      const card = document.createElement('div');
+      card.className = 'rule-card';
+      if (rule.cond === triggeredCond) card.classList.add('triggered');
+      if (rule.cond === errorCond) card.classList.add('error');
+
+      const condIcon = HAZARD_DEF[rule.cond] ? HAZARD_DEF[rule.cond].icon : PAD_DEF[rule.cond].icon;
+      const actIcon = ACTION_ICONS[rule.action];
+
+      const spanC = document.createElement('span');
+      spanC.textContent = condIcon;
+      const spanArr = document.createElement('span');
+      spanArr.className = 'rule-arrow';
+      spanArr.textContent = '➔';
+      const spanA = document.createElement('span');
+      spanA.textContent = actIcon;
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'rule-del';
+      delBtn.textContent = '✕';
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeRule(rule.cond);
+      };
+
+      card.append(spanC, spanArr, spanA, delBtn);
+      rulesBox.appendChild(card);
+    });
+  }
+
+  function onProgramBoxClick(e) {
+    if (isRunning || isFeedbackShowing) return;
+    if (e.target === programBox && activeLoopIdx !== null) {
+      activeLoopIdx = null;
+      renderProgram();
+    }
+  }
+
+  function renderProgram(execState = null) {
+    if (currentMode === 5) return;
+    programBox.innerHTML = '';
+
+    program.forEach((item, idx) => {
+      if (item.type === 'move') {
+        const tile = document.createElement('div');
+        tile.className = 'step-tile';
+        if (execState) {
+          if (execState.errorTop === idx) tile.classList.add('error');
+          else if (execState.activeTop === idx) tile.classList.add('active');
+          else if (execState.doneTop > idx) tile.classList.add('done');
+        }
+        tile.textContent = DIRS[item.dir].icon;
+        tile.onclick = (e) => {
+          e.stopPropagation();
+          if (isRunning || isFeedbackShowing) return;
+          activeLoopIdx = null;
+          renderProgram();
+        };
+        programBox.appendChild(tile);
+      } else if (item.type === 'loop') {
+        const box = document.createElement('div');
+        box.className = 'loop-block';
+        if (!isRunning && activeLoopIdx === idx) box.classList.add('editing');
+        if (execState && execState.activeTop === idx) box.classList.add('running');
+
+        box.onclick = (e) => {
+          e.stopPropagation();
+          if (isRunning || isFeedbackShowing) return;
+          activeLoopIdx = idx;
+          renderProgram();
+          playTone(420, 'sine', 0.1);
+        };
+
+        const countBtn = document.createElement('button');
+        countBtn.className = 'loop-count-btn';
+        if (execState && execState.activeTop === idx && execState.loopIter > 0) {
+          countBtn.textContent = `🔁 ${execState.loopIter}/${item.count}`;
+        } else {
+          countBtn.textContent = `🔁 ${item.count}×`;
+        }
+        countBtn.onclick = (e) => {
+          e.stopPropagation();
+          countBtn.blur();
+          if (isRunning || isFeedbackShowing) return;
+          item.count = item.count >= 6 ? 2 : item.count + 1;
+          renderProgram();
+          playTone(360 + item.count * 45, 'sine', 0.12);
+          window.focus();
+        };
+        box.appendChild(countBtn);
+
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'loop-body';
+
+        if (item.body.length === 0) {
+          const ph = document.createElement('div');
+          ph.className = 'loop-placeholder';
+          ph.textContent = '+';
+          bodyEl.appendChild(ph);
+        } else {
+          item.body.forEach((dir, bIdx) => {
+            const tile = document.createElement('div');
+            tile.className = 'step-tile in-loop';
+            if (execState && execState.activeTop === idx) {
+              if (execState.errorBody === bIdx) tile.classList.add('error');
+              else if (execState.activeBody === bIdx) tile.classList.add('active');
+            } else if (execState && execState.doneTop > idx) {
+              tile.classList.add('done');
+            }
+            tile.textContent = DIRS[dir].icon;
+            bodyEl.appendChild(tile);
+          });
+        }
+        box.appendChild(bodyEl);
+
+        if (!isRunning && activeLoopIdx === idx && item.body.length > 0) {
+          const doneBtn = document.createElement('button');
+          doneBtn.className = 'loop-done-btn';
+          doneBtn.textContent = '✓';
+          doneBtn.onclick = (e) => {
+            e.stopPropagation();
+            doneBtn.blur();
+            activeLoopIdx = null;
+            renderProgram();
+            playTone(580, 'sine', 0.12);
+            window.focus();
+          };
+          box.appendChild(doneBtn);
+        }
+
+        programBox.appendChild(box);
+      }
+    });
+
     programBox.scrollTop = programBox.scrollHeight;
   }
 
-  function addCommand(dir, btn) {
+  function addMove(dir, btn) {
     if (btn) btn.blur();
-    if (isRunning || isFeedbackShowing) return;
-    if (commands.length >= MAX_COMMANDS) {
-      playTone(180, 'sawtooth', 0.15);
+    if (isRunning || isFeedbackShowing || currentMode === 5) return;
+
+    if (countBlocks() >= maxBlocks) {
+      playTone(170, 'sawtooth', 0.16);
+      window.focus();
       return;
     }
-    commands.push(dir);
-    renderCommands();
+
+    if (activeLoopIdx !== null && program[activeLoopIdx] && program[activeLoopIdx].type === 'loop') {
+      const loop = program[activeLoopIdx];
+      if (loop.body.length >= MAX_LOOP_BODY) {
+        playTone(170, 'sawtooth', 0.16);
+        window.focus();
+        return;
+      }
+      loop.body.push(dir);
+    } else {
+      program.push({ type: 'move', dir });
+    }
+
+    renderProgram();
+    updateStatusBar();
     const freqs = { U: 520, D: 390, L: 440, R: 480 };
     playTone(freqs[dir], 'sine', 0.14);
     window.focus();
   }
 
-  function undoCommand(btn) {
+  function addLoop(btn) {
     if (btn) btn.blur();
-    if (isRunning || isFeedbackShowing || !commands.length) return;
-    commands.pop();
-    renderCommands();
-    playTone(280, 'triangle', 0.15);
+    if (isRunning || isFeedbackShowing || (currentMode !== 4 && currentMode !== 6)) return;
+
+    // If an active loop is empty, remove it instead of creating empty duplicates
+    if (activeLoopIdx !== null && program[activeLoopIdx] && program[activeLoopIdx].body.length === 0) {
+      program.splice(activeLoopIdx, 1);
+      activeLoopIdx = null;
+      renderProgram();
+      updateStatusBar();
+      playTone(250, 'triangle', 0.14);
+      window.focus();
+      return;
+    }
+
+    if (countBlocks() >= maxBlocks) {
+      playTone(170, 'sawtooth', 0.16);
+      window.focus();
+      return;
+    }
+
+    program.push({ type: 'loop', count: 3, body: [] });
+    activeLoopIdx = program.length - 1;
+    renderProgram();
+    updateStatusBar();
+    playTone(560, 'sine', 0.15);
     window.focus();
   }
 
-  function clearCommands(btn) {
+  function undoAction(btn) {
     if (btn) btn.blur();
-    if (isRunning || isFeedbackShowing || !commands.length) return;
-    commands = [];
-    renderCommands();
+    if (isRunning || isFeedbackShowing) return;
+
+    if (currentMode === 5) {
+      if (!rules.length) return;
+      const popped = rules.pop();
+      selectedCond = popped.cond;
+      renderRules();
+      renderCondBuilder();
+      playTone(280, 'triangle', 0.14);
+      window.focus();
+      return;
+    }
+
+    if (activeLoopIdx !== null && program[activeLoopIdx]) {
+      const loop = program[activeLoopIdx];
+      if (loop.body.length > 0) {
+        loop.body.pop();
+      } else {
+        program.splice(activeLoopIdx, 1);
+        activeLoopIdx = null;
+      }
+    } else if (program.length > 0) {
+      const last = program[program.length - 1];
+      if (last.type === 'loop' && last.body.length > 0) {
+        last.body.pop();
+      } else {
+        program.pop();
+      }
+    } else {
+      return;
+    }
+
+    renderProgram();
+    updateStatusBar();
+    playTone(280, 'triangle', 0.14);
+    window.focus();
+  }
+
+  function clearAll(btn) {
+    if (btn) btn.blur();
+    if (isRunning || isFeedbackShowing) return;
+
+    if (currentMode === 5) {
+      if (!rules.length) return;
+      rules = [];
+      selectedCond = puzzleSensors[0] || null;
+      renderRules();
+      renderCondBuilder();
+    } else {
+      if (!program.length && !rules.length) return;
+      program = [];
+      activeLoopIdx = null;
+      if (currentMode === 6) {
+        rules = [];
+        selectedCond = puzzleSensors[0] || null;
+        renderRules();
+        renderCondBuilder();
+      }
+      renderProgram();
+      updateStatusBar();
+    }
+
     playTone(200, 'sawtooth', 0.16);
     window.focus();
   }
@@ -541,11 +1549,12 @@
     if (btn) btn.blur();
     if (isRunning || isFeedbackShowing) return;
     currentMode = mode;
-    [1, 2, 3].forEach(m => {
+    lastTemplateIdx = -1;
+    [1, 2, 3, 4, 5, 6].forEach(m => {
       document.getElementById(`btn-m${m}`).classList.toggle('active', m === mode);
     });
     generateMaze();
-    playTone(440 + mode * 60, 'sine', 0.15);
+    playTone(400 + mode * 50, 'sine', 0.15);
   }
 
   function newMaze(btn) {
@@ -555,50 +1564,215 @@
     playTone(500, 'sine', 0.15);
   }
 
-  async function runProgram(btn) {
-    if (btn) btn.blur();
-    if (isRunning || isFeedbackShowing || commands.length === 0) return;
+  function animateRobot(cls) {
+    robotEl.classList.remove('bump', 'hop', 'action-pop');
+    robotEl.offsetHeight;
+    robotEl.classList.add(cls);
+  }
 
-    isRunning = true;
-    clearVisited();
+  function resetBoardForRetry() {
+    liveGrid = cloneGrid(initialGrid);
+    renderGrid();
+    renderRules();
+    renderProgram();
+    setRobotDirIcon(startDir);
+    placeRobot(startPos.r, startPos.c, true);
+  }
+
+  async function tryStepTo(curR, curC, dir, stepIdx) {
+    const d = DIRS[dir];
+    const nr = curR + d.dr;
+    const nc = curC + d.dc;
+
+    if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) {
+      return { ok: false };
+    }
+
+    const nextCell = liveGrid[nr][nc];
+    if (nextCell.kind === 'wall') {
+      return { ok: false };
+    }
+
+    // Reveal mystery tile just before stepping
+    if (nextCell.item === 'mystery') {
+      const revealed = puzzleHazards[r(0, puzzleHazards.length - 1)];
+      nextCell.item = revealed;
+      refreshCellEl(nr, nc, true);
+      playTone(620, 'triangle', 0.15);
+      await sleep(340);
+    }
+
+    // Evaluate hazard conditionals (Modes 5 & 6)
+    if (nextCell.item && HAZARD_DEF[nextCell.item]) {
+      const hzKey = nextCell.item;
+      const needed = HAZARD_DEF[hzKey].requiredAction;
+      const matchedRule = rules.find(rule => rule.cond === hzKey);
+
+      if (!matchedRule || matchedRule.action !== needed) {
+        renderRules(null, matchedRule ? hzKey : null);
+        return { ok: false };
+      }
+
+      renderRules(hzKey, null);
+      if (needed === 'jump') {
+        animateRobot('hop');
+        playTone(660, 'sine', 0.18);
+      } else if (needed === 'smash') {
+        animateRobot('action-pop');
+        playTone(220, 'square', 0.16);
+        nextCell.item = null;
+        refreshCellEl(nr, nc, true);
+      } else if (needed === 'grab') {
+        animateRobot('action-pop');
+        playTone(780, 'sine', 0.18);
+        nextCell.item = null;
+        refreshCellEl(nr, nc, true);
+      }
+
+      const prevEl = document.getElementById(`cell-${curR}-${curC}`);
+      if (prevEl && liveGrid[curR][curC].kind !== 'start' && !PAD_DEF[liveGrid[curR][curC].item]) {
+        prevEl.classList.add('visited');
+      }
+
+      placeRobot(nr, nc);
+      await sleep(STEP_MS + 90);
+      renderRules();
+      return { ok: true, r: nr, c: nc };
+    }
+
+    // Normal open tile / pad / goal
+    const prevEl = document.getElementById(`cell-${curR}-${curC}`);
+    if (prevEl && liveGrid[curR][curC].kind !== 'start' && !PAD_DEF[liveGrid[curR][curC].item]) {
+      prevEl.classList.add('visited');
+    }
+
+    placeRobot(nr, nc);
+    playTone(420 + (stepIdx % 6) * 45, 'sine', 0.13);
+    await sleep(STEP_MS);
+    return { ok: true, r: nr, c: nc };
+  }
+
+  async function triggerWin() {
+    playTone(523, 'sine', 0.15);
+    setTimeout(() => playTone(659, 'sine', 0.15), 110);
+    setTimeout(() => playTone(784, 'sine', 0.25), 220);
+    await sleep(320);
+    showFeedback(true);
+  }
+
+  async function triggerFail() {
+    animateRobot('bump');
+    playTone(150, 'sawtooth', 0.28);
+    await sleep(420);
+    showFeedback(false);
+  }
+
+  async function runAutoCondProgram() {
     let curR = startPos.r;
     let curC = startPos.c;
-    placeRobot(curR, curC, true);
+    let curDir = startDir;
+    setRobotDirIcon(curDir);
 
-    for (let i = 0; i < commands.length; i++) {
-      renderCommands(i);
-      const d = DIRS[commands[i]];
-      const nr = curR + d.dr;
-      const nc = curC + d.dc;
+    const MAX_AUTO_STEPS = 35;
+    for (let step = 0; step < MAX_AUTO_STEPS; step++) {
+      const curCell = liveGrid[curR][curC];
 
-      if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize || rockSet.has(key(nr, nc))) {
-        renderCommands(i, i);
-        robotEl.classList.remove('bump');
-        robotEl.offsetHeight;
-        robotEl.classList.add('bump');
-        playTone(150, 'sawtooth', 0.28);
-        await sleep(420);
-        showFeedback(false);
+      // Check colored floor pad rule on current tile
+      if (curCell.item && PAD_DEF[curCell.item]) {
+        const padKey = curCell.item;
+        const padRule = rules.find(rule => rule.cond === padKey);
+        if (!padRule || !DIRS[padRule.action]) {
+          renderRules(null, padRule ? padKey : null);
+          await triggerFail();
+          return;
+        }
+        renderRules(padKey, null);
+        curDir = padRule.action;
+        setRobotDirIcon(curDir);
+        animateRobot('action-pop');
+        playTone(580, 'sine', 0.15);
+        await sleep(280);
+        renderRules();
+      }
+
+      const res = await tryStepTo(curR, curC, curDir, step);
+      if (!res.ok) {
+        await triggerFail();
         return;
       }
 
-      const prevCell = document.getElementById(`cell-${curR}-${curC}`);
-      if (prevCell) prevCell.classList.add('visited');
-
-      curR = nr;
-      curC = nc;
-      placeRobot(curR, curC);
-      playTone(420 + (i % 6) * 45, 'sine', 0.14);
-      await sleep(STEP_MS);
+      curR = res.r;
+      curC = res.c;
 
       if (curR === goalPos.r && curC === goalPos.c) {
-        renderCommands(commands.length);
-        playTone(523, 'sine', 0.15);
-        setTimeout(() => playTone(659, 'sine', 0.15), 110);
-        setTimeout(() => playTone(784, 'sine', 0.25), 220);
-        await sleep(320);
-        showFeedback(true);
+        await triggerWin();
         return;
+      }
+    }
+
+    await triggerFail();
+  }
+
+  async function runProgram(btn) {
+    if (btn) btn.blur();
+    if (isRunning || isFeedbackShowing) return;
+    if (currentMode !== 5 && program.length === 0) return;
+
+    isRunning = true;
+    activeLoopIdx = null;
+    liveGrid = cloneGrid(initialGrid);
+    renderGrid();
+    renderRules();
+    renderProgram();
+    placeRobot(startPos.r, startPos.c, true);
+
+    if (currentMode === 5) {
+      await runAutoCondProgram();
+      return;
+    }
+
+    let curR = startPos.r;
+    let curC = startPos.c;
+    let totalSteps = 0;
+
+    for (let topIdx = 0; topIdx < program.length; topIdx++) {
+      const block = program[topIdx];
+
+      if (block.type === 'move') {
+        renderProgram({ activeTop: topIdx, doneTop: topIdx });
+        const res = await tryStepTo(curR, curC, block.dir, totalSteps++);
+        if (!res.ok) {
+          renderProgram({ errorTop: topIdx, doneTop: topIdx });
+          await triggerFail();
+          return;
+        }
+        curR = res.r;
+        curC = res.c;
+        if (curR === goalPos.r && curC === goalPos.c) {
+          renderProgram({ doneTop: program.length });
+          await triggerWin();
+          return;
+        }
+      } else if (block.type === 'loop') {
+        if (block.body.length === 0) continue;
+        for (let iter = 1; iter <= block.count; iter++) {
+          for (let bIdx = 0; bIdx < block.body.length; bIdx++) {
+            renderProgram({ activeTop: topIdx, activeBody: bIdx, loopIter: iter, doneTop: topIdx });
+            const res = await tryStepTo(curR, curC, block.body[bIdx], totalSteps++);
+            if (!res.ok) {
+              renderProgram({ activeTop: topIdx, errorBody: bIdx, loopIter: iter, doneTop: topIdx });
+              await triggerFail();
+              return;
+            }
+            curR = res.r;
+            curC = res.c;
+            if (curR === goalPos.r && curC === goalPos.c) {
+              renderProgram({ doneTop: program.length });
+              await triggerWin();
+              return;
+            }
+          }
+        }
       }
     }
 
@@ -620,10 +1794,7 @@
       if (isCorrect) {
         generateMaze();
       } else {
-        commands = [];
-        clearVisited();
-        renderCommands();
-        placeRobot(startPos.r, startPos.c, true);
+        resetBoardForRetry();
         window.focus();
       }
     }, FEEDBACK_MS);
@@ -637,22 +1808,25 @@
 
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
       e.preventDefault();
-      addCommand('U');
+      addMove('U');
     } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
       e.preventDefault();
-      addCommand('D');
+      addMove('D');
     } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
       e.preventDefault();
-      addCommand('L');
+      addMove('L');
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
       e.preventDefault();
-      addCommand('R');
+      addMove('R');
+    } else if (e.key === 'l' || e.key === 'L') {
+      e.preventDefault();
+      addLoop();
     } else if (e.key === 'Backspace' || e.key === 'Delete') {
       e.preventDefault();
-      undoCommand();
+      undoAction();
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      clearCommands();
+      clearAll();
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       runProgram();

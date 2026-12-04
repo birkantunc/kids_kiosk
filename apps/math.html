@@ -117,6 +117,7 @@
   <div id="feedback-overlay"></div>
 
 <script>
+  const FEEDBACK_MS = 2000;
   const gradeFiles = {
     1: 'math_grade1.json',
     2: 'math_grade2.json'
@@ -125,6 +126,7 @@
   const gradeCache = {};
   let currentGrade = 1;
   let currentMath = null;
+  let lastTemplateIdx = -1;
   let userAnswer = "";
   let isFeedbackShowing = false;
 
@@ -182,7 +184,9 @@
   }
 
   async function setGrade(grade) {
+    if (isFeedbackShowing) return;
     currentGrade = grade;
+    lastTemplateIdx = -1;
     btnG1.className = grade === 1 ? 'grade-btn active' : 'grade-btn';
     btnG2.className = grade === 2 ? 'grade-btn active' : 'grade-btn';
     await generateQuestion();
@@ -200,9 +204,25 @@
       return;
     }
 
-    const tpl = templates[r(0, templates.length - 1)];
-    currentMath = buildQuestionFromTemplate(tpl);
+    let idx = r(0, templates.length - 1);
+    if (templates.length > 1) {
+      while (idx === lastTemplateIdx) {
+        idx = r(0, templates.length - 1);
+      }
+    }
+    lastTemplateIdx = idx;
+
+    currentMath = buildQuestionFromTemplate(templates[idx]);
     questionEl.textContent = currentMath.q;
+
+    if (currentMath.q.length > 90) {
+      questionEl.style.fontSize = '40px';
+    } else if (currentMath.q.length > 50) {
+      questionEl.style.fontSize = '46px';
+    } else {
+      questionEl.style.fontSize = '56px';
+    }
+
     window.focus();
   }
 
@@ -231,8 +251,14 @@
     setTimeout(() => {
       feedbackOverlay.style.display = 'none';
       isFeedbackShowing = false;
-      generateQuestion();
-    }, 3000);
+      if (type === 'correct') {
+        generateQuestion();
+      } else {
+        userAnswer = "";
+        updateDisplay();
+        window.focus();
+      }
+    }, FEEDBACK_MS);
   }
 
   window.addEventListener('keydown', (e) => {

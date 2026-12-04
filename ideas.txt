@@ -1,0 +1,9 @@
+* **Clock (`🕒`)**: SVG analog clock; kid types the digital time. Modes: `1` (`:00`/`:30`), `2` (`:15`/`:45`), `3` (5-min steps).
+* **Patterns (`🧩`)**: Sequence with one missing piece (shapes/colors or skip-counting numbers). Modes: `1` (shapes), `2` (numbers).
+* **Fractions (`🍕`)**: SVG pie/pizza split into slices; kid clicks slices to match a target fraction (e.g., `3/4`). Modes: `1` (halves/quarters), `2` (up to eighths).
+
+
+* **Room Decorator (`🛋️`)**: Switch between colorful SVG rooms (Bedroom, Living Room, Kitchen, Garden) and click/drag furniture, rugs, lamps, toys, and pets to decorate; tap placed items to resize or remove, plus a day/night window toggle (`☀️`/`🌙`).
+* **Yummy Kitchen (`🍕`)**: Pick a base (Pizza, Cupcake, Ice Cream Cone, or Sandwich), choose sauce/frosting, and tap to stamp toppings and sprinkles anywhere; pressing `😋` plays munching sounds and takes animated bites out of the creation.
+* **Sticker World (`🏞️`)**: Illustrated SVG scenes (Park, Farm, Beach, Night Sky) where the kid stamps animals, vehicles, flowers, and clouds with Small/Medium/Large size toggles and fun sound effects.
+* **Magic Garden (`🌻`)**: Tap flowerbeds to plant seeds, click the watering can (`🚿`) to watch flowers, berries, and veggies pop up, and place butterflies, bunnies, and stepping stones around the yard.

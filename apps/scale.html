@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    width: 96px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: #0369a1;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .mode-btn:active { transform: scale(0.92); }
+  .mode-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  .toolbar-divider {
+    width: 3px;
+    height: 54px;
+    background: #cbd5e1;
+    border-radius: 2px;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .tool-btn:active { transform: scale(0.92); }
+
+  /* Scale Stage */
+  #stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 28px 8px 28px;
+    overflow: hidden;
+  }
+
+  #scale-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 1120px;
+    max-height: 100%;
+  }
+
+  .user-block {
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .user-block:hover {
+    opacity: 0.85;
+  }
+
+  /* Bottom Controls Dock */
+  #controls-bar {
+    height: 124px;
+    background: #f1f5f9;
+    border-top: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+
+  #weight-palette {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .weight-btn {
+    width: 82px;
+    height: 82px;
+    border-radius: 18px;
+    border: 4px solid #0f172a;
+    font-size: 38px;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.12);
+    transition: transform 0.1s;
+  }
+  .weight-btn:active { transform: scale(0.9); }
+
+  #action-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .action-btn {
+    height: 82px;
+    border-radius: 18px;
+    border: 4px solid #94a3b8;
+    background: #ffffff;
+    font-size: 36px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .action-btn:active { transform: scale(0.92); }
+
+  #btn-undo, #btn-clear {
+    width: 82px;
+  }
+
+  #btn-check {
+    width: 120px;
+    background: #22c55e;
+    border-color: #15803d;
+    color: #ffffff;
+    font-size: 42px;
+  }
+
+  /* Feedback Overlay */
+  #feedback-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #ffffff;
+    display: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <button class="mode-btn active" id="btn-m1" onclick="setMode(1, this)">1</button>
+    <button class="mode-btn" id="btn-m2" onclick="setMode(2, this)">2</button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" id="btn-new" onclick="newPuzzle(this)">🔄</button>
+  </div>
+
+  <div id="stage">
+    <svg id="scale-svg" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg">
+      <!-- Ground Shadow -->
+      <ellipse cx="500" cy="442" rx="220" ry="12" fill="#e2e8f0" />
+
+      <!-- Center Target Post & Level Badge -->
+      <line x1="500" y1="330" x2="500" y2="188" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" />
+      <circle id="level-badge" cx="500" cy="176" r="24" fill="#ffffff" stroke="#94a3b8" stroke-width="5" />
+      <text id="level-symbol" x="500" y="187" text-anchor="middle" font-size="32" font-weight="900" fill="#64748b">?</text>
+
+      <!-- Base Stand & Fulcrum -->
+      <path d="M 454 432 L 500 326 L 546 432 Z" fill="#64748b" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+      <rect x="380" y="420" width="240" height="24" rx="12" fill="#334155" stroke="#0f172a" stroke-width="5" />
+
+      <!-- Pivoting Beam + Upright Pans -->
+      <g id="beam-group" transform="rotate(0, 500, 330)">
+        <!-- Pointer Needle -->
+        <polygon points="492,330 508,330 500,212" fill="#f59e0b" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" />
+
+        <!-- Main Seesaw Beam -->
+        <rect x="195" y="318" width="610" height="24" rx="12" fill="#0284c7" stroke="#0f172a" stroke-width="5" />
+
+        <!-- Left Pan Assembly (Counter-Rotated) -->
+        <g id="left-pan-group" transform="translate(220, 330) rotate(0)">
+          <rect x="-8" y="-32" width="16" height="32" rx="4" fill="#94a3b8" stroke="#0f172a" stroke-width="4" />
+          <path d="M -144 -34 L 144 -34 L 130 -16 L -130 -16 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+          <g id="left-blocks"></g>
+        </g>
+
+        <!-- Right Pan Assembly (Counter-Rotated) -->
+        <g id="right-pan-group" transform="translate(780, 330) rotate(0)">
+          <rect x="-8" y="-32" width="16" height="32" rx="4" fill="#94a3b8" stroke="#0f172a" stroke-width="4" />
+          <path d="M -144 -34 L 144 -34 L 130 -16 L -130 -16 Z" fill="#dbeafe" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+          <g id="right-blocks"></g>
+        </g>
+
+        <!-- Center Pivot Pin -->
+        <circle cx="500" cy="330" r="18" fill="#facc15" stroke="#0f172a" stroke-width="5" />
+        <circle cx="500" cy="330" r="6" fill="#0f172a" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="controls-bar">
+    <div id="weight-palette"></div>
+    <div class="toolbar-divider"></div>
+    <div id="action-group">
+      <button class="action-btn" id="btn-undo" onclick="undoBlock(this)">⌫</button>
+      <button class="action-btn" id="btn-clear" onclick="clearBlocks(this)">🗑️</button>
+      <button class="action-btn" id="btn-check" onclick="checkBalance(this)">✅</button>
+    </div>
+  </div>
+
+  <div id="feedback-overlay"></div>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const FEEDBACK_MS = 2000;
+  const MAX_USER_BLOCKS = 12;
+
+  const MODES = {
+    1: { minTotal: 3,  maxTotal: 10, palette: [1, 2, 3, 4, 5] },
+    2: { minTotal: 10, maxTotal: 20, palette: [1, 2, 3, 5, 10] }
+  };
+
+  const WEIGHT_COLORS = {
+    1:  '#38bdf8',
+    2:  '#4ade80',
+    3:  '#facc15',
+    4:  '#fb923c',
+    5:  '#f87171',
+    10: '#c084fc'
+  };
+
+  let currentMode = 1;
+  let leftFixed = [];
+  let rightFixed = [];
+  let userBlocks = [];
+  let lastPuzzleKey = '';
+  let isFeedbackShowing = false;
+  let audioCtx = null;
+
+  // Spring animation state
+  let currentAngle = 0;
+  let targetAngle = 0;
+  let angularVel = 0;
+  let animFrameId = null;
+
+  const beamGroup = document.getElementById('beam-group');
+  const leftPanGroup = document.getElementById('left-pan-group');
+  const rightPanGroup = document.getElementById('right-pan-group');
+  const leftBlocksEl = document.getElementById('left-blocks');
+  const rightBlocksEl = document.getElementById('right-blocks');
+  const levelBadge = document.getElementById('level-badge');
+  const levelSymbol = document.getElementById('level-symbol');
+  const weightPalette = document.getElementById('weight-palette');
+  const feedbackOverlay = document.getElementById('feedback-overlay');
+
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+  function playTone(freq, type = 'sine', dur = 0.18) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function buildPalette() {
+    weightPalette.innerHTML = '';
+    const values = MODES[currentMode].palette;
+    values.forEach((val, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'weight-btn';
+      btn.style.backgroundColor = WEIGHT_COLORS[val] || '#93c5fd';
+      btn.textContent = val;
+      btn.onclick = () => addBlock(val, btn, idx);
+      weightPalette.appendChild(btn);
+    });
+  }
+
+  function generatePuzzle() {
+    const cfg = MODES[currentMode];
+    let lFixed = [];
+    let rFixed = [];
+    let pKey = '';
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const total = r(cfg.minTotal, cfg.maxTotal);
+      lFixed = [];
+      rFixed = [];
+
+      if (currentMode === 1) {
+        if (total >= 4 && Math.random() < 0.7) {
+          const a = r(1, total - 1);
+          lFixed = [a, total - a];
+        } else {
+          lFixed = [total];
+        }
+        if (total >= 5 && Math.random() < 0.4) {
+          rFixed = [r(1, total - 2)];
+        }
+      } else {
+        if (total >= 12 && Math.random() < 0.35) {
+          const a = r(2, Math.floor(total / 2));
+          const b = r(2, total - a - 2);
+          const c = total - a - b;
+          lFixed = [a, b, c];
+        } else {
+          const a = r(3, total - 3);
+          lFixed = [a, total - a];
+        }
+        if (Math.random() < 0.6) {
+          rFixed = [r(2, total - 3)];
+        }
+      }
+
+      pKey = `${lFixed.join(',')}|${rFixed.join(',')}`;
+      if (pKey !== lastPuzzleKey) break;
+    }
+
+    lastPuzzleKey = pKey;
+    leftFixed = lFixed;
+    rightFixed = rFixed;
+    userBlocks = [];
+    renderScale();
+    window.focus();
+  }
+
+  function createBlockNode(val, x, y, size, isFixed, userIdx = -1) {
+    const g = svgEl('g', {
+      transform: `translate(${x}, ${y})`
+    });
+
+    const fillColor = isFixed ? '#e2e8f0' : (WEIGHT_COLORS[val] || '#93c5fd');
+    const strokeColor = isFixed ? '#334155' : '#0f172a';
+
+    const rect = svgEl('rect', {
+      x: 0,
+      y: 0,
+      width: size,
+      height: size,
+      rx: 12,
+      fill: fillColor,
+      stroke: strokeColor,
+      'stroke-width': 4.5
+    });
+    g.appendChild(rect);
+
+    if (isFixed) {
+      // Small corner rivets to show fixed puzzle weights
+      const d = 8;
+      [[d, d], [size - d, d], [d, size - d], [size - d, size - d]].forEach(([cx, cy]) => {
+        g.appendChild(svgEl('circle', { cx, cy, r: 2.5, fill: '#64748b' }));
+      });
+    } else {
+      g.setAttribute('class', 'user-block');
+      g.addEventListener('click', () => removeBlockAt(userIdx));
+    }
+
+    const txt = svgEl('text', {
+      x: size / 2,
+      y: size / 2 + 11,
+      'text-anchor': 'middle',
+      'font-size': val >= 10 ? 28 : 32,
+      'font-weight': '900',
+      fill: '#0f172a',
+      'pointer-events': 'none'
+    });
+    txt.textContent = val;
+    g.appendChild(txt);
+
+    return g;
+  }
+
+  function renderPanBlocks(container, items) {
+    container.innerHTML = '';
+    const perRow = 4;
+    const size = 56;
+    const gap = 8;
+    const trayTopY = -36;
+
+    const totalRows = Math.ceil(items.length / perRow);
+    for (let row = 0; row < totalRows; row++) {
+      const rowItems = items.slice(row * perRow, (row + 1) * perRow);
+      const rowWidth = rowItems.length * size + (rowItems.length - 1) * gap;
+      const startX = -rowWidth / 2;
+      const y = trayTopY - (row + 1) * size - row * gap;
+
+      rowItems.forEach((item, colIdx) => {
+        const x = startX + colIdx * (size + gap);
+        container.appendChild(createBlockNode(item.val, x, y, size, item.fixed, item.userIdx));
+      });
+    }
+  }
+
+  function applyAngle(angle) {
+    beamGroup.setAttribute('transform', `rotate(${angle.toFixed(2)}, 500, 330)`);
+    leftPanGroup.setAttribute('transform', `translate(220, 330) rotate(${(-angle).toFixed(2)})`);
+    rightPanGroup.setAttribute('transform', `translate(780, 330) rotate(${(-angle).toFixed(2)})`);
+  }
+
+  function startSpringAnimation() {
+    if (animFrameId) return;
+    function step() {
+      const force = (targetAngle - currentAngle) * 0.16;
+      angularVel = (angularVel + force) * 0.72;
+      currentAngle += angularVel;
+      applyAngle(currentAngle);
+
+      if (Math.abs(targetAngle - currentAngle) < 0.04 && Math.abs(angularVel) < 0.04) {
+        currentAngle = targetAngle;
+        angularVel = 0;
+        applyAngle(currentAngle);
+        animFrameId = null;
+        return;
+      }
+      animFrameId = requestAnimationFrame(step);
+    }
+    animFrameId = requestAnimationFrame(step);
+  }
+
+  function renderScale() {
+    const leftItems = leftFixed.map(val => ({ val, fixed: true, userIdx: -1 }));
+    const rightItems = [
+      ...rightFixed.map(val => ({ val, fixed: true, userIdx: -1 })),
+      ...userBlocks.map((val, idx) => ({ val, fixed: false, userIdx: idx }))
+    ];
+
+    renderPanBlocks(leftBlocksEl, leftItems);
+    renderPanBlocks(rightBlocksEl, rightItems);
+
+    const leftTotal = sum(leftFixed);
+    const rightTotal = sum(rightFixed) + sum(userBlocks);
+    const diff = rightTotal - leftTotal;
+
+    if (diff === 0) {
+      targetAngle = 0;
+      levelBadge.setAttribute('fill', '#22c55e');
+      levelBadge.setAttribute('stroke', '#15803d');
+      levelSymbol.setAttribute('fill', '#ffffff');
+      levelSymbol.textContent = '=';
+    } else {
+      targetAngle = Math.sign(diff) * Math.min(16, 4.5 + Math.abs(diff) * 1.9);
+      levelBadge.setAttribute('fill', '#ffffff');
+      levelBadge.setAttribute('stroke', '#94a3b8');
+      levelSymbol.setAttribute('fill', '#64748b');
+      levelSymbol.textContent = diff > 0 ? '<' : '>';
+    }
+
+    startSpringAnimation();
+  }
+
+  function addBlock(val, btn, idx = 0) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+
+    if (userBlocks.length >= MAX_USER_BLOCKS) {
+      playTone(160, 'sawtooth', 0.16);
+      window.focus();
+      return;
+    }
+
+    userBlocks.push(val);
+    renderScale();
+
+    const leftTotal = sum(leftFixed);
+    const rightTotal = sum(rightFixed) + sum(userBlocks);
+    if (leftTotal === rightTotal) {
+      playTone(587, 'sine', 0.16);
+      setTimeout(() => playTone(784, 'sine', 0.22), 90);
+    } else {
+      playTone(340 + idx * 55, 'sine', 0.14);
+    }
+    window.focus();
+  }
+
+  function removeBlockAt(idx) {
+    if (isFeedbackShowing || idx < 0 || idx >= userBlocks.length) return;
+    userBlocks.splice(idx, 1);
+    renderScale();
+    playTone(280, 'triangle', 0.14);
+    window.focus();
+  }
+
+  function undoBlock(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing || !userBlocks.length) return;
+    userBlocks.pop();
+    renderScale();
+    playTone(260, 'triangle', 0.14);
+    window.focus();
+  }
+
+  function clearBlocks(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing || !userBlocks.length) return;
+    userBlocks = [];
+    renderScale();
+    playTone(190, 'sawtooth', 0.16);
+    window.focus();
+  }
+
+  function checkBalance(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+
+    const leftTotal = sum(leftFixed);
+    const rightTotal = sum(rightFixed) + sum(userBlocks);
+
+    if (leftTotal === rightTotal) {
+      playTone(523, 'sine', 0.14);
+      setTimeout(() => playTone(659, 'sine', 0.14), 100);
+      setTimeout(() => playTone(784, 'sine', 0.22), 200);
+      showFeedback(true);
+    } else {
+      angularVel += (rightTotal > leftTotal ? 3.5 : -3.5);
+      startSpringAnimation();
+      playTone(160, 'sawtooth', 0.26);
+      showFeedback(false);
+    }
+  }
+
+  function showFeedback(isCorrect) {
+    isFeedbackShowing = true;
+    const img = isCorrect ? 'correct.png' : 'incorrect.png';
+    feedbackOverlay.style.backgroundImage = `url('${img}')`;
+    feedbackOverlay.style.display = 'block';
+
+    setTimeout(() => {
+      feedbackOverlay.style.display = 'none';
+      isFeedbackShowing = false;
+      if (isCorrect) {
+        generatePuzzle();
+      } else {
+        userBlocks = [];
+        renderScale();
+        window.focus();
+      }
+    }, FEEDBACK_MS);
+  }
+
+  function setMode(mode, btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+    currentMode = mode;
+    document.getElementById('btn-m1').classList.toggle('active', mode === 1);
+    document.getElementById('btn-m2').classList.toggle('active', mode === 2);
+    buildPalette();
+    generatePuzzle();
+    playTone(440 + mode * 70, 'sine', 0.15);
+  }
+
+  function newPuzzle(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+    generatePuzzle();
+    playTone(500, 'sine', 0.15);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (isFeedbackShowing) {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      undoBlock();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      clearBlocks();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      checkBalance();
+    }
+  });
+
+  buildPalette();
+  generatePuzzle();
+  window.focus();
+</script>
+</body>
+</html>

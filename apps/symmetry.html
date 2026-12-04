@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    width: 96px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: #0369a1;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .mode-btn:active { transform: scale(0.92); }
+  .mode-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  .toolbar-divider {
+    width: 3px;
+    height: 54px;
+    background: #cbd5e1;
+    border-radius: 2px;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .tool-btn:active { transform: scale(0.92); }
+
+  /* Workspace */
+  #stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px 28px;
+    overflow: hidden;
+  }
+
+  #board-frame {
+    --grid-size: 6;
+    --board-px: min(68vh, 84vw);
+    width: var(--board-px);
+    height: var(--board-px);
+    background: #ffffff;
+    border: 4px solid #cbd5e1;
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  #grid-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #94a3b8;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: repeat(var(--grid-size), 1fr);
+    grid-template-rows: repeat(var(--grid-size), 1fr);
+  }
+
+  .cell {
+    border: 1.5px solid #cbd5e1;
+    transition: background-color 0.14s ease, transform 0.1s ease;
+  }
+  .cell.left-side {
+    cursor: copy;
+  }
+  .cell.left-side.empty {
+    background-color: #f8fafc;
+  }
+  .cell.right-side {
+    cursor: pointer;
+    background-color: #ffffff;
+  }
+  .cell.right-side:hover {
+    filter: brightness(0.95);
+  }
+  .cell.right-side:active {
+    transform: scale(0.93);
+  }
+
+  /* Center Mirror Line */
+  #mirror-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    border-left: 6px dashed #0284c7;
+    transform: translateX(-3px);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  #mirror-badge {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* Bottom Controls Dock */
+  #controls-bar {
+    height: 116px;
+    background: #f1f5f9;
+    border-top: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+
+  #palette {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .swatch {
+    width: 74px;
+    height: 74px;
+    border-radius: 18px;
+    border: 4px solid #94a3b8;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .swatch:active { transform: scale(0.92); }
+  .swatch.selected {
+    transform: translateY(-6px) scale(1.08);
+    border-color: #0f172a;
+    border-width: 5px;
+    box-shadow: 0 8px 14px rgba(15, 23, 42, 0.25);
+  }
+
+  #action-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .action-btn {
+    height: 74px;
+    border-radius: 18px;
+    border: 4px solid #94a3b8;
+    background: #ffffff;
+    font-size: 34px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s;
+  }
+  .action-btn:active { transform: scale(0.92); }
+
+  #btn-undo, #btn-clear {
+    width: 78px;
+  }
+
+  #btn-check {
+    width: 118px;
+    background: #22c55e;
+    border-color: #15803d;
+    color: #ffffff;
+    font-size: 40px;
+  }
+
+  /* Feedback Overlay */
+  #feedback-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #ffffff;
+    display: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <button class="mode-btn active" id="btn-m1" onclick="setMode(1, this)">1</button>
+    <button class="mode-btn" id="btn-m2" onclick="setMode(2, this)">2</button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" id="btn-new" onclick="newPuzzle(this)">🔄</button>
+  </div>
+
+  <div id="stage">
+    <div id="board-frame">
+      <div id="mirror-badge">🦋</div>
+      <div id="grid-stage">
+        <div id="grid"></div>
+        <div id="mirror-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls-bar">
+    <div id="palette"></div>
+    <div class="toolbar-divider"></div>
+    <div id="action-group">
+      <button class="action-btn" id="btn-undo" onclick="undoMove(this)">↩️</button>
+      <button class="action-btn" id="btn-clear" onclick="clearRight(this)">🗑️</button>
+      <button class="action-btn" id="btn-check" onclick="checkSymmetry(this)">✅</button>
+    </div>
+  </div>
+
+  <div id="feedback-overlay"></div>
+
+<script>
+  const FEEDBACK_MS = 2000;
+  const EMPTY = '#ffffff';
+
+  const COLOR_POOL = [
+    '#ef4444', // Red
+    '#3b82f6', // Blue
+    '#facc15', // Yellow
+    '#22c55e', // Green
+    '#a855f7', // Purple
+    '#f97316', // Orange
+    '#ec4899'  // Pink
+  ];
+
+  // Curated half-patterns (left half, col 0 = left edge, last col = mirror axis)
+  const PATTERNS_6 = [
+    ['..1', '112', '121', '.12', '121', '..1'], // Butterfly
+    ['...', '.1.', '121', '122', '.12', '..1'], // Heart
+    ['..1', '.11', '121', '.11', '112', '..3'], // Tree
+    ['..1', '.12', '.11', '112', '1.1', '3.3'], // Rocket
+    ['...', '1.1', '121', '111', '222', '...'], // Crown
+    ['..1', '.11', '111', '.22', '.23', '.23'], // House
+    ['.1.', '121', '.12', '..3', '.33', '..3'], // Flower
+    ['.1.', '.22', '232', '.22', '122', '.1.'], // Robot
+    ['..1', '.12', '123', '123', '.12', '..1'], // Gem
+    ['1..', '11.', '121', '113', '.11', '...']  // Cat
+  ];
+
+  const PATTERNS_8 = [
+    ['..1.', '.121', '1231', '1224', '.134', '1224', '.114', '...4'], // Butterfly
+    ['...1', '..11', '.122', '.123', '.122', '1122', '1.11', '4..4'], // Rocket
+    ['1.1.', '1111', '.222', '.232', '.222', '.224', '.224', '2224'], // Castle
+    ['....', '.11.', '1221', '1232', '1222', '.122', '..12', '...1'], // Heart
+    ['...1', '..11', '.121', '..11', '.112', '1211', '...3', '..33'], // Tree
+    ['....', '1..1', '11.1', '1211', '1112', '3333', '1111', '....'], // Crown
+    ['..1.', '.121', '1232', '.121', '...4', '.4.4', '..44', '...4'], // Flower
+    ['.1..', '1221', '2322', '2224', '.222', '1244', '.222', '..4.'], // Owl
+    ['...1', '..12', '1123', '.123', '.122', '1121', '..1.', '....'], // Star
+    ['..1.', '.222', '.232', '.222', '1444', '1424', '.444', '.3..']  // Robot
+  ];
+
+  let currentMode = 1;
+  let gridSize = 6;
+  let halfSize = 3;
+  let targetHalf = [];   // [row][col] for left half
+  let userHalf = [];     // [row][col] for right half (index 0 = next to mirror line)
+  let activeColors = [];
+  let selectedColor = '#ef4444';
+  let history = [];
+  let lastPatternIdx = -1;
+  let isFeedbackShowing = false;
+  let audioCtx = null;
+
+  const boardFrame = document.getElementById('board-frame');
+  const gridEl = document.getElementById('grid');
+  const paletteEl = document.getElementById('palette');
+  const feedbackOverlay = document.getElementById('feedback-overlay');
+
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function playTone(freq, type = 'sine', dur = 0.16) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = r(0, i);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildProceduralHalf(size, numColors) {
+    const half = size / 2;
+    const grid = Array.from({ length: size }, () => Array(half).fill('.'));
+    const targetCount = size === 6 ? r(7, 10) : r(13, 18);
+
+    // Start near the mirror axis so the shape feels connected across the center
+    const startR = r(1, size - 2);
+    const frontier = [[startR, half - 1]];
+    const placed = [];
+
+    while (placed.length < targetCount && frontier.length > 0) {
+      const pickIdx = r(0, frontier.length - 1);
+      const [cr, cc] = frontier.splice(pickIdx, 1)[0];
+      if (grid[cr][cc] !== '.') continue;
+
+      const colorSlot = String(r(1, numColors));
+      grid[cr][cc] = colorSlot;
+      placed.push([cr, cc]);
+
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (const [dr, dc] of dirs) {
+        const nr = cr + dr;
+        const nc = cc + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < half && grid[nr][nc] === '.') {
+          frontier.push([nr, nc]);
+        }
+      }
+    }
+
+    return grid.map(row => row.join(''));
+  }
+
+  function generatePuzzle() {
+    gridSize = currentMode === 1 ? 6 : 8;
+    halfSize = gridSize / 2;
+    boardFrame.style.setProperty('--grid-size', gridSize);
+
+    const bank = currentMode === 1 ? PATTERNS_6 : PATTERNS_8;
+    let rawPattern;
+
+    if (Math.random() < 0.72) {
+      let idx = r(0, bank.length - 1);
+      if (bank.length > 1) {
+        while (idx === lastPatternIdx) idx = r(0, bank.length - 1);
+      }
+      lastPatternIdx = idx;
+      rawPattern = bank[idx];
+    } else {
+      lastPatternIdx = -1;
+      rawPattern = buildProceduralHalf(gridSize, currentMode === 1 ? 3 : 4);
+    }
+
+    const usedSlots = new Set();
+    for (const row of rawPattern) {
+      for (const ch of row) {
+        if (ch !== '.') usedSlots.add(ch);
+      }
+    }
+
+    const sortedSlots = [...usedSlots].sort();
+    const shuffledColors = shuffle(COLOR_POOL);
+    const slotToColor = {};
+    sortedSlots.forEach((slot, i) => {
+      slotToColor[slot] = shuffledColors[i % shuffledColors.length];
+    });
+
+    activeColors = sortedSlots.map(s => slotToColor[s]);
+    selectedColor = activeColors[0] || COLOR_POOL[0];
+
+    targetHalf = rawPattern.map(row =>
+      row.split('').map(ch => (ch === '.' ? EMPTY : slotToColor[ch]))
+    );
+    userHalf = Array.from({ length: gridSize }, () => Array(halfSize).fill(EMPTY));
+    history = [];
+
+    renderPalette();
+    renderGrid();
+    window.focus();
+  }
+
+  function renderPalette() {
+    paletteEl.innerHTML = '';
+    const swatches = [EMPTY, ...activeColors];
+
+    swatches.forEach((color, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch';
+      btn.style.backgroundColor = color;
+      if (color === EMPTY) btn.textContent = '🧽';
+      if (color === selectedColor) btn.classList.add('selected');
+
+      btn.onclick = () => {
+        btn.blur();
+        selectColor(color, idx);
+      };
+      paletteEl.appendChild(btn);
+    });
+  }
+
+  function selectColor(color, idx = 0) {
+    selectedColor = color;
+    const swatches = [EMPTY, ...activeColors];
+    paletteEl.querySelectorAll('.swatch').forEach((el, i) => {
+      el.classList.toggle('selected', swatches[i] === selectedColor);
+    });
+    playTone(color === EMPTY ? 240 : 340 + idx * 55, color === EMPTY ? 'triangle' : 'sine');
+    window.focus();
+  }
+
+  function renderGrid() {
+    gridEl.innerHTML = '';
+    for (let row = 0; row < gridSize; row++) {
+      for (let col = 0; col < gridSize; col++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        if (col < halfSize) {
+          const color = targetHalf[row][col];
+          cell.classList.add('left-side');
+          if (color === EMPTY) {
+            cell.classList.add('empty');
+          } else {
+            cell.style.backgroundColor = color;
+          }
+          cell.addEventListener('click', () => {
+            if (isFeedbackShowing) return;
+            const cIdx = Math.max(0, activeColors.indexOf(color) + 1);
+            selectColor(color, color === EMPTY ? 0 : cIdx);
+          });
+        } else {
+          const rCol = col - halfSize;
+          cell.classList.add('right-side');
+          cell.id = `r-${row}-${rCol}`;
+          cell.style.backgroundColor = userHalf[row][rCol];
+          cell.addEventListener('click', () => paintRightCell(row, rCol));
+        }
+
+        gridEl.appendChild(cell);
+      }
+    }
+  }
+
+  function paintRightCell(row, rCol) {
+    if (isFeedbackShowing) return;
+
+    const prevColor = userHalf[row][rCol];
+    const nextColor = prevColor === selectedColor ? EMPTY : selectedColor;
+    if (prevColor === nextColor) return;
+
+    history.push({ row, rCol, prevColor });
+    userHalf[row][rCol] = nextColor;
+
+    const cell = document.getElementById(`r-${row}-${rCol}`);
+    if (cell) cell.style.backgroundColor = nextColor;
+
+    const isErase = nextColor === EMPTY;
+    playTone(isErase ? 230 : 440 + Math.random() * 140, isErase ? 'triangle' : 'sine');
+    window.focus();
+  }
+
+  function undoMove(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing || !history.length) return;
+    const { row, rCol, prevColor } = history.pop();
+    userHalf[row][rCol] = prevColor;
+    const cell = document.getElementById(`r-${row}-${rCol}`);
+    if (cell) cell.style.backgroundColor = prevColor;
+    playTone(270, 'triangle');
+    window.focus();
+  }
+
+  function clearRight(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+    userHalf = Array.from({ length: gridSize }, () => Array(halfSize).fill(EMPTY));
+    history = [];
+    for (let row = 0; row < gridSize; row++) {
+      for (let rCol = 0; rCol < halfSize; rCol++) {
+        const cell = document.getElementById(`r-${row}-${rCol}`);
+        if (cell) cell.style.backgroundColor = EMPTY;
+      }
+    }
+    playTone(190, 'sawtooth');
+    window.focus();
+  }
+
+  function checkSymmetry(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+
+    let allMatch = true;
+    for (let row = 0; row < gridSize; row++) {
+      for (let col = 0; col < halfSize; col++) {
+        const mirroredRightCol = halfSize - 1 - col;
+        if (targetHalf[row][col] !== userHalf[row][mirroredRightCol]) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (!allMatch) break;
+    }
+
+    if (allMatch) {
+      playTone(523, 'sine', 0.14);
+      setTimeout(() => playTone(659, 'sine', 0.14), 100);
+      setTimeout(() => playTone(784, 'sine', 0.24), 200);
+      showFeedback(true);
+    } else {
+      playTone(165, 'sawtooth', 0.25);
+      showFeedback(false);
+    }
+  }
+
+  function showFeedback(isCorrect) {
+    isFeedbackShowing = true;
+    const img = isCorrect ? 'correct.png' : 'incorrect.png';
+    feedbackOverlay.style.backgroundImage = `url('${img}')`;
+    feedbackOverlay.style.display = 'block';
+
+    setTimeout(() => {
+      feedbackOverlay.style.display = 'none';
+      isFeedbackShowing = false;
+      if (isCorrect) {
+        generatePuzzle();
+      } else {
+        window.focus();
+      }
+    }, FEEDBACK_MS);
+  }
+
+  function setMode(mode, btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+    currentMode = mode;
+    lastPatternIdx = -1;
+    document.getElementById('btn-m1').classList.toggle('active', mode === 1);
+    document.getElementById('btn-m2').classList.toggle('active', mode === 2);
+    generatePuzzle();
+    playTone(440 + mode * 70, 'sine');
+  }
+
+  function newPuzzle(btn) {
+    if (btn) btn.blur();
+    if (isFeedbackShowing) return;
+    generatePuzzle();
+    playTone(500, 'sine');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (isFeedbackShowing) {
+      e.preventDefault();
+      return;
+    }
+
+    const swatches = [EMPTY, ...activeColors];
+    if (e.key >= '1' && e.key <= '9') {
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < swatches.length) {
+        e.preventDefault();
+        selectColor(swatches[idx], idx);
+      }
+    } else if (e.key === '0') {
+      e.preventDefault();
+      selectColor(EMPTY, 0);
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      undoMove();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      clearRight();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      checkSymmetry();
+    }
+  });
+
+  generatePuzzle();
+  window.focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    width: 86px;
+    height: 66px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s;
+  }
+  .mode-btn:active { transform: scale(0.92); }
+  .mode-btn.active {
+    background: #0284c7;
+    box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+  }
+
+  .toolbar-divider {
+    width: 3px;
+    height: 54px;
+    background: #cbd5e1;
+    border-radius: 2px;
+  }
+
+  .size-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.07);
+    transition: transform 0.1s, border-color 0.12s, background-color 0.12s;
+  }
+  .size-btn:active { transform: scale(0.92); }
+  .size-btn.active {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+  .size-dot {
+    border-radius: 50%;
+    background: #0284c7;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 66px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  }
+  .tool-btn:active { transform: scale(0.92); }
+  .tool-btn.active {
+    background: #fef08a;
+    border-color: #ca8a04;
+    transform: scale(1.06);
+  }
+  #btn-feast {
+    background: #dcfce7;
+    border-color: #16a34a;
+  }
+  #btn-feast:active {
+    background: #86efac;
+  }
+
+  /* Main Scene Stage */
+  #stage-wrap {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 22px;
+    overflow: hidden;
+  }
+
+  #scene-stage {
+    position: relative;
+    width: min(94vw, calc((100vh - 252px) * 16 / 9));
+    height: min(calc(100vh - 252px), calc(94vw * 9 / 16));
+    border-radius: 26px;
+    border: 5px solid #cbd5e1;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    background: #e0f2fe;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #scene-stage.mode-hand { cursor: grab; }
+  #scene-stage.mode-erase { cursor: pointer; }
+
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: none;
+  }
+  .scene-bg.active { display: block; }
+
+  #items-layer, #fx-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  #fx-layer {
+    pointer-events: none;
+    z-index: 500;
+  }
+
+  .placed-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 5px 5px rgba(15, 23, 42, 0.22));
+    transition: transform 0.12s ease;
+    will-change: left, top, transform;
+  }
+  .placed-item.dragging {
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.18);
+    filter: drop-shadow(0 12px 12px rgba(15, 23, 42, 0.28));
+    z-index: 400 !important;
+  }
+  .placed-item.pop-in {
+    animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .placed-item.munch {
+    animation: munchBounce 0.55s ease;
+  }
+  @keyframes munchBounce {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    20% { transform: translate(-50%, -62%) scale(1.18) rotate(-8deg); }
+    45% { transform: translate(-50%, -50%) scale(0.95) rotate(8deg); }
+    70% { transform: translate(-50%, -58%) scale(1.12) rotate(-5deg); }
+  }
+
+  .placed-item.jiggle {
+    animation: foodJiggle 0.4s ease;
+  }
+  @keyframes foodJiggle {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    25% { transform: translate(-50%, -50%) scale(1.15) rotate(-10deg); }
+    60% { transform: translate(-50%, -50%) scale(1.12) rotate(10deg); }
+  }
+
+  .placed-item.pop-out {
+    animation: popOut 0.2s ease forwards;
+  }
+  @keyframes popOut {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
+  }
+
+  /* Floating FX particles */
+  .fx-float {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 36px;
+    pointer-events: none;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -210%) scale(0.9); opacity: 0; }
+  }
+
+  /* Bottom Item Dock */
+  #dock {
+    height: 126px;
+    background: #f1f5f9;
+    border-top: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+
+  #cat-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .cat-btn {
+    width: 74px;
+    height: 82px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    font-size: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  }
+  .cat-btn:active { transform: scale(0.92); }
+  .cat-btn.active {
+    background: #0284c7;
+    border-color: #0369a1;
+    transform: translateY(-4px);
+    box-shadow: 0 7px 14px rgba(2, 132, 199, 0.3);
+  }
+
+  #item-tray {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 8px 4px;
+    scrollbar-width: none;
+  }
+  #item-tray::-webkit-scrollbar { display: none; }
+
+  .item-btn {
+    width: 78px;
+    height: 82px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 4px solid #cbd5e1;
+    font-size: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.07);
+    transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
+  }
+  .item-btn:active { transform: scale(0.9); }
+  .item-btn.selected {
+    background: #fef9c3;
+    border-color: #eab308;
+    border-width: 5px;
+    transform: translateY(-6px) scale(1.06);
+    box-shadow: 0 8px 14px rgba(234, 179, 8, 0.28);
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <button class="mode-btn active" id="btn-picnic" onclick="setScene('picnic', this)">🧺</button>
+    <button class="mode-btn" id="btn-lunchbox" onclick="setScene('lunchbox', this)">🍱</button>
+
+    <div class="toolbar-divider"></div>
+
+    <button class="size-btn" id="btn-size-0" onclick="setSize(0, this)">
+      <span class="size-dot" style="width:16px; height:16px;"></span>
+    </button>
+    <button class="size-btn active" id="btn-size-1" onclick="setSize(1, this)">
+      <span class="size-dot" style="width:26px; height:26px;"></span>
+    </button>
+    <button class="size-btn" id="btn-size-2" onclick="setSize(2, this)">
+      <span class="size-dot" style="width:36px; height:36px;"></span>
+    </button>
+
+    <div class="toolbar-divider"></div>
+
+    <button class="tool-btn" id="btn-hand" onclick="setTool('hand', this)">✋</button>
+    <button class="tool-btn" id="btn-erase" onclick="setTool('erase', this)">🧽</button>
+    <button class="tool-btn" id="btn-feast" onclick="triggerFeast(this)">😋</button>
+
+    <div class="toolbar-divider"></div>
+
+    <button class="tool-btn" id="btn-undo" onclick="undoItem(this)">↩️</button>
+    <button class="tool-btn" id="btn-clear" onclick="clearScene(this)">🗑️</button>
+  </div>
+
+  <div id="stage-wrap">
+    <div id="scene-stage">
+      <!-- Scene 1: Sunny Park Picnic Blanket -->
+      <svg id="bg-picnic" class="scene-bg active" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="100%" stop-color="#e0f2fe" />
+          </linearGradient>
+          <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#86efac" />
+            <stop offset="100%" stop-color="#4ade80" />
+          </linearGradient>
+          <pattern id="gingham" width="76" height="76" patternUnits="userSpaceOnUse">
+            <rect width="76" height="76" fill="#ffffff" />
+            <rect width="76" height="38" fill="#fca5a5" fill-opacity="0.65" />
+            <rect width="38" height="76" fill="#fca5a5" fill-opacity="0.65" />
+            <rect width="38" height="38" fill="#ef4444" fill-opacity="0.55" />
+          </pattern>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="1600" height="320" fill="url(#skyGrad)" />
+
+        <!-- Smiling Sun -->
+        <g transform="translate(175, 115)">
+          <circle r="68" fill="#fde047" stroke="#f59e0b" stroke-width="6" />
+          <circle cx="-18" cy="-8" r="5" fill="#92400e" />
+          <circle cx="18" cy="-8" r="5" fill="#92400e" />
+          <path d="M -18 14 Q 0 30 18 14" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <!-- Fluffy Clouds -->
+        <g fill="#ffffff" opacity="0.95">
+          <path d="M 460 135 C 430 135 420 96 452 88 C 458 52 512 46 534 74 C 566 64 598 92 582 122 C 600 136 582 156 556 150 L 464 150 C 446 150 444 138 460 135 Z" />
+          <path d="M 1110 118 C 1076 118 1068 78 1102 70 C 1108 32 1168 28 1192 58 C 1228 48 1262 78 1244 108 C 1264 124 1242 146 1212 138 L 1114 138 C 1094 138 1092 122 1110 118 Z" />
+        </g>
+
+        <!-- Background Hills -->
+        <path d="M -20 275 Q 340 165 760 255 T 1620 230 L 1620 380 L -20 380 Z" fill="#86efac" />
+        <path d="M -20 290 Q 480 235 920 285 T 1620 275 L 1620 920 L -20 920 Z" fill="url(#grassGrad)" />
+
+        <!-- Background Trees -->
+        <g transform="translate(86, 255)">
+          <rect x="-16" y="0" width="32" height="90" rx="8" fill="#a16207" />
+          <circle cx="0" cy="-24" r="62" fill="#22c55e" />
+          <circle cx="-36" cy="4" r="44" fill="#16a34a" />
+          <circle cx="38" cy="4" r="44" fill="#22c55e" />
+        </g>
+        <g transform="translate(1500, 248)">
+          <rect x="-18" y="0" width="36" height="96" rx="8" fill="#a16207" />
+          <circle cx="0" cy="-28" r="68" fill="#22c55e" />
+          <circle cx="-40" cy="4" r="48" fill="#22c55e" />
+          <circle cx="40" cy="6" r="46" fill="#16a34a" />
+        </g>
+
+        <!-- Little Meadow Daisies -->
+        <g transform="translate(148, 520)">
+          <circle cx="0" cy="-12" r="9" fill="#ffffff" /><circle cx="12" cy="0" r="9" fill="#ffffff" />
+          <circle cx="0" cy="12" r="9" fill="#ffffff" /><circle cx="-12" cy="0" r="9" fill="#ffffff" />
+          <circle r="7" fill="#facc15" />
+        </g>
+        <g transform="translate(1458, 495)">
+          <circle cx="0" cy="-12" r="9" fill="#ffffff" /><circle cx="12" cy="0" r="9" fill="#ffffff" />
+          <circle cx="0" cy="12" r="9" fill="#ffffff" /><circle cx="-12" cy="0" r="9" fill="#ffffff" />
+          <circle r="7" fill="#facc15" />
+        </g>
+        <g transform="translate(166, 770)">
+          <circle cx="0" cy="-12" r="9" fill="#fef08a" /><circle cx="12" cy="0" r="9" fill="#fef08a" />
+          <circle cx="0" cy="12" r="9" fill="#fef08a" /><circle cx="-12" cy="0" r="9" fill="#fef08a" />
+          <circle r="7" fill="#f97316" />
+        </g>
+        <g transform="translate(1432, 765)">
+          <circle cx="0" cy="-12" r="9" fill="#fbcfe8" /><circle cx="12" cy="0" r="9" fill="#fbcfe8" />
+          <circle cx="0" cy="12" r="9" fill="#fbcfe8" /><circle cx="-12" cy="0" r="9" fill="#fbcfe8" />
+          <circle r="7" fill="#facc15" />
+        </g>
+
+        <!-- Picnic Blanket Drop Shadow -->
+        <rect x="242" y="346" width="1116" height="498" rx="34" fill="#15803d" fill-opacity="0.22" />
+
+        <!-- Red & White Checkered Picnic Blanket -->
+        <rect x="234" y="330" width="1132" height="500" rx="32" fill="url(#gingham)" stroke="#dc2626" stroke-width="10" />
+        <rect x="252" y="348" width="1096" height="464" rx="22" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="16 12" />
+      </svg>
+
+      <!-- Scene 2: Colorful Bento Lunchbox -->
+      <svg id="bg-lunchbox" class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tableGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef3c7" />
+            <stop offset="100%" stop-color="#fde68a" />
+          </linearGradient>
+        </defs>
+
+        <!-- Warm Wooden Tabletop -->
+        <rect width="1600" height="900" fill="url(#tableGrad)" />
+        <g stroke="#f59e0b" stroke-opacity="0.22" stroke-width="4">
+          <line x1="0" y1="150" x2="1600" y2="150" />
+          <line x1="0" y1="300" x2="1600" y2="300" />
+          <line x1="0" y1="450" x2="1600" y2="450" />
+          <line x1="0" y1="600" x2="1600" y2="600" />
+          <line x1="0" y1="750" x2="1600" y2="750" />
+        </g>
+
+        <!-- Cute Cloth Placemat -->
+        <rect x="112" y="62" width="1376" height="776" rx="44" fill="#ffffff" fill-opacity="0.72" stroke="#fb923c" stroke-width="6" stroke-dasharray="18 12" />
+
+        <!-- Bento Lunchbox Shadow -->
+        <rect x="208" y="122" width="1194" height="686" rx="64" fill="#92400e" fill-opacity="0.18" />
+
+        <!-- Bento Box Outer Shell (Pastel Teal Metal) -->
+        <rect x="196" y="102" width="1208" height="688" rx="60" fill="#2dd4bf" stroke="#0f766e" stroke-width="10" />
+        <rect x="218" y="124" width="1164" height="644" rx="46" fill="#ccfbf1" stroke="#14b8a6" stroke-width="5" />
+
+        <!-- Front Clasp Latch -->
+        <rect x="706" y="776" width="188" height="36" rx="14" fill="#facc15" stroke="#0f766e" stroke-width="7" />
+        <line x1="744" y1="794" x2="856" y2="794" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+
+        <!-- Compartment 1: Large Main Tray (Left) -->
+        <rect x="248" y="156" width="564" height="580" rx="34" fill="#ffffff" stroke="#5eead4" stroke-width="7" />
+
+        <!-- Compartment 2: Top-Right Tray -->
+        <rect x="844" y="156" width="508" height="274" rx="34" fill="#fff7ed" stroke="#fdba74" stroke-width="7" />
+
+        <!-- Compartment 3: Bottom-Middle Snack Tray -->
+        <rect x="844" y="460" width="244" height="276" rx="34" fill="#fefce8" stroke="#fde047" stroke-width="7" />
+
+        <!-- Compartment 4: Bottom-Right Fruit/Dip Cup -->
+        <rect x="1116" y="460" width="236" height="276" rx="34" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="7" />
+        <circle cx="1234" cy="598" r="88" fill="#ffffff" stroke="#f472b6" stroke-width="5" stroke-dasharray="10 8" />
+      </svg>
+
+      <!-- Placed Stickers / Items -->
+      <div id="items-layer"></div>
+
+      <!-- Floating Hearts & Sparkles -->
+      <div id="fx-layer"></div>
+    </div>
+  </div>
+
+  <div id="dock">
+    <div id="cat-tabs">
+      <button class="cat-btn active" id="cat-fruits" onclick="setCategory('fruits', this)">🍓</button>
+      <button class="cat-btn" id="cat-meals" onclick="setCategory('meals', this)">🥪</button>
+      <button class="cat-btn" id="cat-treats" onclick="setCategory('treats', this)">🧁</button>
+      <button class="cat-btn" id="cat-dishes" onclick="setCategory('dishes', this)">🍽️</button>
+      <button class="cat-btn" id="cat-guests" onclick="setCategory('guests', this)">🐻</button>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <div id="item-tray"></div>
+  </div>
+
+<script>
+  const CATEGORIES = {
+    fruits: {
+      layer: 120,
+      items: ['🍓', '🍉', '🍎', '🍌', '🍇', '🍑', '🍒', '🍊', '🥕', '🥦', '🌽', '🥒']
+    },
+    meals: {
+      layer: 120,
+      items: ['🥪', '🍕', '🍔', '🍙', '🍣', '🌮', '🌭', '🥐', '🥨', '🧀', '🥚', '🥟']
+    },
+    treats: {
+      layer: 120,
+      items: ['🧁', '🍪', '🍩', '🍰', '🍦', '🥞', '🧇', '🍫', '🍿', '🧃', '🥛', '🫖']
+    },
+    dishes: {
+      layer: 15,
+      items: ['🍽️', '🥣', '🥤', '☕', '🥄', '🍴', '🧺', '🧻']
+    },
+    guests: {
+      layer: 65,
+      items: ['🐻', '🐰', '🐱', '🐶', '🦊', '🐼', '🐨', '🐸', '🐥', '🦋', '🌸', '🌻']
+    }
+  };
+
+  const SIZE_PX = [48, 72, 102];
+
+  let currentScene = 'picnic';
+  let currentCategory = 'fruits';
+  let selectedItem = { emoji: '🍓', cat: 'fruits' };
+  let sizeIndex = 1;
+  let currentTool = 'stamp'; // 'stamp' | 'hand' | 'erase'
+  let nextId = 1;
+  let audioCtx = null;
+
+  const sceneData = {
+    picnic: [],
+    lunchbox: []
+  };
+
+  const sceneStage = document.getElementById('scene-stage');
+  const bgPicnic = document.getElementById('bg-picnic');
+  const bgLunchbox = document.getElementById('bg-lunchbox');
+  const itemsLayer = document.getElementById('items-layer');
+  const fxLayer = document.getElementById('fx-layer');
+  const itemTray = document.getElementById('item-tray');
+
+  function playTone(freq, type = 'sine', dur = 0.16, vol = 0.14) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playPopSound() {
+    const pitch = 380 + Math.random() * 240;
+    playTone(pitch, 'sine', 0.12, 0.15);
+    setTimeout(() => playTone(pitch * 1.35, 'sine', 0.1, 0.1), 45);
+  }
+
+  function playMunchSound() {
+    playTone(320, 'triangle', 0.08, 0.14);
+    setTimeout(() => playTone(460, 'triangle', 0.08, 0.14), 90);
+    setTimeout(() => playTone(590, 'sine', 0.16, 0.15), 180);
+  }
+
+  function spawnFx(xPct, yPct, emoji) {
+    const fx = document.createElement('div');
+    fx.className = 'fx-float';
+    fx.textContent = emoji;
+    fx.style.left = `${xPct}%`;
+    fx.style.top = `${yPct}%`;
+    fxLayer.appendChild(fx);
+    setTimeout(() => fx.remove(), 920);
+  }
+
+  function setScene(scene, btn) {
+    if (btn) btn.blur();
+    currentScene = scene;
+    document.getElementById('btn-picnic').classList.toggle('active', scene === 'picnic');
+    document.getElementById('btn-lunchbox').classList.toggle('active', scene === 'lunchbox');
+    bgPicnic.classList.toggle('active', scene === 'picnic');
+    bgLunchbox.classList.toggle('active', scene === 'lunchbox');
+    renderItems();
+    playTone(scene === 'picnic' ? 480 : 560, 'sine', 0.15);
+  }
+
+  function setSize(idx, btn) {
+    if (btn) btn.blur();
+    sizeIndex = idx;
+    [0, 1, 2].forEach(i => {
+      document.getElementById(`btn-size-${i}`).classList.toggle('active', i === idx);
+    });
+    playTone(340 + idx * 110, 'sine', 0.12);
+  }
+
+  function setTool(tool, btn) {
+    if (btn) btn.blur();
+    currentTool = currentTool === tool ? 'stamp' : tool;
+    updateToolUI();
+    playTone(currentTool === 'erase' ? 240 : 420, 'triangle', 0.13);
+  }
+
+  function updateToolUI() {
+    document.getElementById('btn-hand').classList.toggle('active', currentTool === 'hand');
+    document.getElementById('btn-erase').classList.toggle('active', currentTool === 'erase');
+    sceneStage.classList.toggle('mode-hand', currentTool === 'hand');
+    sceneStage.classList.toggle('mode-erase', currentTool === 'erase');
+    renderTray();
+  }
+
+  function setCategory(cat, btn) {
+    if (btn) btn.blur();
+    currentCategory = cat;
+    Object.keys(CATEGORIES).forEach(k => {
+      document.getElementById(`cat-${k}`).classList.toggle('active', k === cat);
+    });
+    selectedItem = { emoji: CATEGORIES[cat].items[0], cat };
+    currentTool = 'stamp';
+    updateToolUI();
+    playTone(460, 'sine', 0.12);
+  }
+
+  function renderTray() {
+    itemTray.innerHTML = '';
+    const list = CATEGORIES[currentCategory].items;
+    list.forEach((emoji, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'item-btn';
+      btn.textContent = emoji;
+      if (currentTool === 'stamp' && selectedItem.emoji === emoji && selectedItem.cat === currentCategory) {
+        btn.classList.add('selected');
+      }
+      btn.onclick = () => {
+        btn.blur();
+        selectedItem = { emoji, cat: currentCategory };
+        currentTool = 'stamp';
+        updateToolUI();
+        playTone(360 + (idx % 6) * 45, 'sine', 0.11);
+      };
+      itemTray.appendChild(btn);
+    });
+  }
+
+  function clampPct(val, pad = 4) {
+    return Math.max(pad, Math.min(100 - pad, val));
+  }
+
+  function clientToPct(clientX, clientY) {
+    const rect = sceneStage.getBoundingClientRect();
+    const xPct = clampPct(((clientX - rect.left) / rect.width) * 100);
+    const yPct = clampPct(((clientY - rect.top) / rect.height) * 100);
+    return { xPct, yPct };
+  }
+
+  function addItemAt(xPct, yPct) {
+    const cat = selectedItem.cat;
+    const baseSize = SIZE_PX[sizeIndex];
+    const scaleBoost = cat === 'dishes' ? 1.25 : (cat === 'guests' ? 1.15 : 1);
+    const item = {
+      id: nextId++,
+      emoji: selectedItem.emoji,
+      cat,
+      x: xPct,
+      y: yPct,
+      size: Math.round(baseSize * scaleBoost),
+      z: CATEGORIES[cat].layer + (nextId % 40)
+    };
+    sceneData[currentScene].push(item);
+    const el = createItemElement(item, true);
+    itemsLayer.appendChild(el);
+    playPopSound();
+    spawnFx(xPct, yPct - 4, '✨');
+  }
+
+  function removeItemById(id, el) {
+    const list = sceneData[currentScene];
+    const idx = list.findIndex(it => it.id === id);
+    if (idx === -1) return;
+    list.splice(idx, 1);
+    if (el) {
+      el.classList.add('pop-out');
+      setTimeout(() => el.remove(), 200);
+    } else {
+      renderItems();
+    }
+    playTone(230, 'triangle', 0.14);
+  }
+
+  function createItemElement(item, animateIn = false) {
+    const el = document.createElement('div');
+    el.className = 'placed-item' + (animateIn ? ' pop-in' : '');
+    el.dataset.id = item.id;
+    el.textContent = item.emoji;
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+    el.style.fontSize = `${item.size}px`;
+    el.style.zIndex = item.z;
+
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+
+      if (currentTool === 'erase') {
+        removeItemById(item.id, el);
+        return;
+      }
+
+      el.setPointerCapture(e.pointerId);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
+      const onMove = (me) => {
+        const dx = me.clientX - startX;
+        const dy = me.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 7) {
+          moved = true;
+          el.classList.add('dragging');
+        }
+        if (moved) {
+          const { xPct, yPct } = clientToPct(me.clientX, me.clientY);
+          item.x = xPct;
+          item.y = yPct;
+          el.style.left = `${xPct}%`;
+          el.style.top = `${yPct}%`;
+        }
+      };
+
+      const onUp = (ue) => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onUp);
+        el.classList.remove('dragging');
+
+        if (moved) {
+          item.z = CATEGORIES[item.cat].layer + ((++nextId) % 40);
+          el.style.zIndex = item.z;
+          playTone(440, 'sine', 0.08, 0.1);
+          return;
+        }
+
+        // Tapped without dragging
+        if (currentTool === 'stamp' && item.cat === 'dishes' && selectedItem.cat !== 'dishes') {
+          // Stamp food directly on top of a plate or bowl!
+          const { xPct, yPct } = clientToPct(ue.clientX, ue.clientY);
+          addItemAt(xPct, yPct);
+        } else if (item.cat === 'guests') {
+          el.classList.remove('munch');
+          el.offsetHeight;
+          el.classList.add('munch');
+          playMunchSound();
+          const reactions = ['😋', '❤️', '✨', '🎵'];
+          spawnFx(item.x, item.y - 8, reactions[Math.floor(Math.random() * reactions.length)]);
+        } else {
+          el.classList.remove('jiggle');
+          el.offsetHeight;
+          el.classList.add('jiggle');
+          playTone(520 + Math.random() * 140, 'sine', 0.12);
+          spawnFx(item.x, item.y - 6, '⭐');
+        }
+      };
+
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
+    });
+
+    return el;
+  }
+
+  function renderItems() {
+    itemsLayer.innerHTML = '';
+    sceneData[currentScene].forEach(item => {
+      itemsLayer.appendChild(createItemElement(item, false));
+    });
+  }
+
+  sceneStage.addEventListener('pointerdown', (e) => {
+    if (currentTool !== 'stamp') return;
+    if (e.target !== sceneStage && e.target !== itemsLayer) return;
+    const { xPct, yPct } = clientToPct(e.clientX, e.clientY);
+    addItemAt(xPct, yPct);
+  });
+
+  function triggerFeast(btn) {
+    if (btn) btn.blur();
+    const list = sceneData[currentScene];
+    const notes = [523, 587, 659, 784, 880];
+    notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.16, 0.14), i * 90));
+
+    if (!list.length) {
+      spawnFx(50, 50, '😋');
+      return;
+    }
+
+    const els = itemsLayer.querySelectorAll('.placed-item');
+    els.forEach((el, i) => {
+      const item = list.find(it => String(it.id) === el.dataset.id);
+      if (!item) return;
+      setTimeout(() => {
+        const cls = item.cat === 'guests' ? 'munch' : 'jiggle';
+        el.classList.remove('munch', 'jiggle');
+        el.offsetHeight;
+        el.classList.add(cls);
+        if (item.cat === 'guests' || i % 2 === 0) {
+          const fx = item.cat === 'guests' ? '😋' : '💖';
+          spawnFx(item.x, item.y - 8, fx);
+        }
+      }, (i % 6) * 75);
+    });
+  }
+
+  function undoItem(btn) {
+    if (btn) btn.blur();
+    const list = sceneData[currentScene];
+    if (!list.length) return;
+    const last = list[list.length - 1];
+    const el = itemsLayer.querySelector(`[data-id="${last.id}"]`);
+    removeItemById(last.id, el);
+  }
+
+  function clearScene(btn) {
+    if (btn) btn.blur();
+    if (!sceneData[currentScene].length) return;
+    sceneData[currentScene] = [];
+    itemsLayer.innerHTML = '';
+    playTone(210, 'sawtooth', 0.18, 0.12);
+  }
+
+  // Starter welcome setup on the picnic blanket
+  function seedWelcome() {
+    const starters = [
+      { emoji: '🐻', cat: 'guests', x: 24, y: 40, size: 84 },
+      { emoji: '🐰', cat: 'guests', x: 76, y: 40, size: 84 },
+      { emoji: '🍽️', cat: 'dishes', x: 50, y: 64, size: 92 },
+      { emoji: '🍓', cat: 'fruits', x: 50, y: 63, size: 64 }
+    ];
+    starters.forEach(s => {
+      sceneData.picnic.push({
+        id: nextId++,
+        emoji: s.emoji,
+        cat: s.cat,
+        x: s.x,
+        y: s.y,
+        size: s.size,
+        z: CATEGORIES[s.cat].layer + nextId
+      });
+    });
+  }
+
+  seedWelcome();
+  renderTray();
+  renderItems();
+</script>
+</body>
+</html>

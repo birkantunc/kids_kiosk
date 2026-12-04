@@ -4,15 +4,15 @@
     {
       "q": "X1 + X2 = ?",
       "vars": {
-        "X1": { "min": 1, "max": 10 },
-        "X2": { "min": 1, "max": 9 }
+        "X1": { "min": 1, "max": 12 },
+        "X2": { "min": 1, "max": 10 }
       },
       "answer": "X1 + X2"
     },
     {
       "q": "X1 - X2 = ?",
       "vars": {
-        "X1": { "min": 5, "max": 10 },
+        "X1": { "min": 6, "max": 18 },
         "X2": { "min": 1, "max": "X1" }
       },
       "answer": "X1 - X2"
@@ -20,7 +20,7 @@
     {
       "q": "X1 - ? = X2",
       "vars": {
-        "X1": { "min": 6, "max": 12 },
+        "X1": { "min": 6, "max": 16 },
         "X2": { "min": 1, "max": "X1 - 1" }
       },
       "answer": "X1 - X2"
@@ -28,98 +28,240 @@
     {
       "q": "X1 + ? = X2",
       "vars": {
-        "X1": { "min": 1, "max": 8 },
-        "X2": { "min": "X1 + 1", "max": 15 }
+        "X1": { "min": 2, "max": 10 },
+        "X2": { "min": "X1 + 1", "max": 18 }
       },
       "answer": "X2 - X1"
     },
     {
       "q": "? + X1 = X2",
       "vars": {
-        "X1": { "min": 1, "max": 7 },
-        "X2": { "min": "X1 + 1", "max": 14 }
+        "X1": { "min": 2, "max": 10 },
+        "X2": { "min": "X1 + 1", "max": 18 }
       },
       "answer": "X2 - X1"
     },
     {
-      "q": "Mary has X1 apples, she eats X2 of them. How many are left?",
+      "q": "X1 + X2 + X3 = ?",
+      "vars": {
+        "X1": { "min": 1, "max": 7 },
+        "X2": { "min": 1, "max": 7 },
+        "X3": { "min": 1, "max": 6 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "X1 + X2 - X3 = ?",
       "vars": {
         "X1": { "min": 4, "max": 10 },
-        "X2": { "min": 1, "max": "X1" }
+        "X2": { "min": 2, "max": 8 },
+        "X3": { "min": 1, "max": "X1 + X2 - 1" }
+      },
+      "answer": "X1 + X2 - X3"
+    },
+    {
+      "q": "X1 - X2 + X3 = ?",
+      "vars": {
+        "X1": { "min": 8, "max": 15 },
+        "X2": { "min": 1, "max": "X1 - 1" },
+        "X3": { "min": 1, "max": 8 }
+      },
+      "answer": "X1 - X2 + X3"
+    },
+    {
+      "q": "X1 - X2 - X3 = ?",
+      "vars": {
+        "X1": { "min": 10, "max": 18 },
+        "X2": { "min": 1, "max": 5 },
+        "X3": { "min": 1, "max": 4 }
+      },
+      "answer": "X1 - X2 - X3"
+    },
+    {
+      "q": "X1 + X2 + ? = X3",
+      "vars": {
+        "X1": { "min": 2, "max": 6 },
+        "X2": { "min": 2, "max": 6 },
+        "X3": { "min": "X1 + X2 + 1", "max": 18 }
+      },
+      "answer": "X3 - X1 - X2"
+    },
+    {
+      "q": "What number is X1 tens and X2 ones?",
+      "vars": {
+        "X1": { "min": 1, "max": 9 },
+        "X2": { "min": 1, "max": 9 }
+      },
+      "answer": "X1 * 10 + X2"
+    },
+    {
+      "q": "What is 10 more than X1?",
+      "vars": {
+        "X1": { "min": 11, "max": 79 }
+      },
+      "answer": "X1 + 10"
+    },
+    {
+      "q": "What is 10 less than X1?",
+      "vars": {
+        "X1": { "min": 21, "max": 89 }
+      },
+      "answer": "X1 - 10"
+    },
+    {
+      "q": "Mary has X1 apples and eats X2 of them. How many are left?",
+      "vars": {
+        "X1": { "min": 5, "max": 14 },
+        "X2": { "min": 1, "max": "X1 - 1" }
       },
       "answer": "X1 - X2"
     },
     {
       "q": "Bushra finds X1 shiny stars, then finds X2 more. How many stars now?",
       "vars": {
-        "X1": { "min": 1, "max": 8 },
-        "X2": { "min": 1, "max": 8 }
+        "X1": { "min": 2, "max": 10 },
+        "X2": { "min": 2, "max": 9 }
       },
       "answer": "X1 + X2"
     },
     {
       "q": "Huda has X1 balloons, and X2 fly away. How many balloons stay?",
       "vars": {
+        "X1": { "min": 6, "max": 15 },
+        "X2": { "min": 1, "max": "X1 - 1" }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "Bushra has X1 coins and finds X2 more. Huda has X3 more coins than Bushra. How many coins does Huda have?",
+      "vars": {
+        "X1": { "min": 2, "max": 7 },
+        "X2": { "min": 2, "max": 6 },
+        "X3": { "min": 2, "max": 7 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "Huda has X1 stickers. Bushra has X2 more stickers than Huda. How many stickers do they have altogether?",
+      "vars": {
+        "X1": { "min": 2, "max": 6 },
+        "X2": { "min": 1, "max": 5 }
+      },
+      "answer": "X1 + X1 + X2"
+    },
+    {
+      "q": "Leo has X1 red cars, X2 blue cars, and X3 green cars. How many cars does he have in all?",
+      "vars": {
+        "X1": { "min": 2, "max": 6 },
+        "X2": { "min": 2, "max": 6 },
+        "X3": { "min": 1, "max": 6 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "Mia bakes X1 cupcakes. She gives X2 to her brother and X3 to her friend. How many cupcakes are left?",
+      "vars": {
+        "X1": { "min": 10, "max": 18 },
+        "X2": { "min": 1, "max": 4 },
+        "X3": { "min": 1, "max": 4 }
+      },
+      "answer": "X1 - X2 - X3"
+    },
+    {
+      "q": "There are X1 birds in a tree. X2 birds fly away, and then X3 more birds land in the tree. How many birds are there now?",
+      "vars": {
+        "X1": { "min": 6, "max": 12 },
+        "X2": { "min": 1, "max": 5 },
+        "X3": { "min": 2, "max": 7 }
+      },
+      "answer": "X1 - X2 + X3"
+    },
+    {
+      "q": "Bushra picks X1 flowers and Huda picks X2 flowers. They give X3 flowers to Mom. How many flowers are left?",
+      "vars": {
+        "X1": { "min": 4, "max": 9 },
+        "X2": { "min": 3, "max": 8 },
+        "X3": { "min": 1, "max": 6 }
+      },
+      "answer": "X1 + X2 - X3"
+    },
+    {
+      "q": "Noah has X1 pencils. He gets X2 more from his teacher, then loses X3 pencils. How many pencils does he have now?",
+      "vars": {
+        "X1": { "min": 4, "max": 9 },
+        "X2": { "min": 3, "max": 8 },
+        "X3": { "min": 1, "max": 6 }
+      },
+      "answer": "X1 + X2 - X3"
+    },
+    {
+      "q": "A bus has X1 kids on it. At the first stop, X2 kids get on. At the next stop, X3 more kids get on. How many kids are on the bus now?",
+      "vars": {
+        "X1": { "min": 3, "max": 8 },
+        "X2": { "min": 2, "max": 6 },
+        "X3": { "min": 2, "max": 6 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "Huda has X1 apples. She has X2 more apples than Bushra. How many apples does Bushra have?",
+      "vars": {
+        "X1": { "min": 7, "max": 16 },
+        "X2": { "min": 2, "max": 6 }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "Bushra wants X1 seashells. She found X2 in the morning and X3 in the afternoon. How many more seashells does she need?",
+      "vars": {
+        "X2": { "min": 2, "max": 6 },
+        "X3": { "min": 2, "max": 6 },
+        "X1": { "min": "X2 + X3 + 1", "max": 18 }
+      },
+      "answer": "X1 - X2 - X3"
+    },
+    {
+      "q": "There are X1 cats and X2 dogs in the park. How many more cats than dogs are there?",
+      "vars": {
+        "X2": { "min": 2, "max": 8 },
+        "X1": { "min": "X2 + 1", "max": 15 }
+      },
+      "answer": "X1 - X2"
+    },
+    {
+      "q": "A princess has X1 gems in a blue box and X2 gems in a pink box. Her sister gives her X3 more gems. How many gems does she have now?",
+      "vars": {
+        "X1": { "min": 2, "max": 7 },
+        "X2": { "min": 2, "max": 7 },
+        "X3": { "min": 2, "max": 6 }
+      },
+      "answer": "X1 + X2 + X3"
+    },
+    {
+      "q": "There are X1 cookies on a plate. Bushra eats X2, and Huda eats X3. How many cookies are left on the plate?",
+      "vars": {
+        "X1": { "min": 10, "max": 18 },
+        "X2": { "min": 1, "max": 4 },
+        "X3": { "min": 1, "max": 4 }
+      },
+      "answer": "X1 - X2 - X3"
+    },
+    {
+      "q": "A frog jumps X1 steps forward, hops back X2 steps, and then jumps forward X3 steps. How many steps from the start is the frog?",
+      "vars": {
         "X1": { "min": 5, "max": 10 },
-        "X2": { "min": 1, "max": "X1" }
+        "X2": { "min": 1, "max": 4 },
+        "X3": { "min": 2, "max": 8 }
       },
-      "answer": "X1 - X2"
+      "answer": "X1 - X2 + X3"
     },
     {
-      "q": "A small bear has X1 berries and picks X2 more. How many berries in all?",
+      "q": "Omar has X1 marbles. His friend gives him some more, and now Omar has X2 marbles. How many marbles did his friend give him?",
       "vars": {
-        "X1": { "min": 2, "max": 9 },
-        "X2": { "min": 1, "max": 9 }
+        "X1": { "min": 3, "max": 9 },
+        "X2": { "min": "X1 + 2", "max": 18 }
       },
-      "answer": "X1 + X2"
-    },
-    {
-      "q": "There are X1 frogs on a log. X2 jump into the pond. How many stay?",
-      "vars": {
-        "X1": { "min": 4, "max": 10 },
-        "X2": { "min": 1, "max": "X1" }
-      },
-      "answer": "X1 - X2"
-    },
-    {
-      "q": "Leo has X1 red cars and X2 blue cars. How many cars total?",
-      "vars": {
-        "X1": { "min": 1, "max": 8 },
-        "X2": { "min": 1, "max": 8 }
-      },
-      "answer": "X1 + X2"
-    },
-    {
-      "q": "Mia bakes X1 cupcakes and gives X2 away. How many are left?",
-      "vars": {
-        "X1": { "min": 5, "max": 10 },
-        "X2": { "min": 1, "max": "X1" }
-      },
-      "answer": "X1 - X2"
-    },
-    {
-      "q": "X1 birds sit in a tree. X2 more birds fly in. How many birds now?",
-      "vars": {
-        "X1": { "min": 1, "max": 9 },
-        "X2": { "min": 1, "max": 9 }
-      },
-      "answer": "X1 + X2"
-    },
-    {
-      "q": "Noah has X1 stickers and loses X2 stickers. How many remain?",
-      "vars": {
-        "X1": { "min": 4, "max": 10 },
-        "X2": { "min": 1, "max": "X1" }
-      },
-      "answer": "X1 - X2"
-    },
-    {
-      "q": "A little princess has X1 gems and gets X2 more. How many gems?",
-      "vars": {
-        "X1": { "min": 1, "max": 8 },
-        "X2": { "min": 1, "max": 8 }
-      },
-      "answer": "X1 + X2"
+      "answer": "X2 - X1"
     }
   ]
 }
