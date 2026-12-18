@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf9;
+    font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 90px;
+    background: #f1f5f9;
+    border-bottom: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    width: 86px;
+    height: 66px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s;
+  }
+  .mode-btn:active { transform: scale(0.92); }
+  .mode-btn.active {
+    background: #0284c7;
+    box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+  }
+
+  .toolbar-divider {
+    width: 3px;
+    height: 54px;
+    background: #cbd5e1;
+    border-radius: 2px;
+  }
+
+  .tool-btn {
+    width: 68px;
+    height: 66px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  }
+  .tool-btn:active { transform: scale(0.92); }
+  .tool-btn.active {
+    background: #fef08a;
+    border-color: #ca8a04;
+    transform: scale(1.06);
+  }
+  #btn-water {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+  #btn-water:active {
+    background: #7dd3fc;
+  }
+
+  /* Main Scene Stage */
+  #stage-wrap {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 22px;
+    overflow: hidden;
+  }
+
+  #scene-stage {
+    position: relative;
+    width: min(94vw, calc((100vh - 252px) * 16 / 9));
+    height: min(calc(100vh - 252px), calc(94vw * 9 / 16));
+    border-radius: 26px;
+    border: 5px solid #cbd5e1;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    background: #e0f2fe;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: none;
+  }
+  .scene-bg.active { display: block; }
+
+  #items-layer, #fx-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  #fx-layer {
+    pointer-events: none;
+    z-index: 500;
+  }
+
+  .placed-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 5px 5px rgba(15, 23, 42, 0.22));
+    transition: transform 0.12s ease;
+    will-change: left, top, transform;
+  }
+  .placed-item svg, .item-btn svg, .cat-btn svg {
+    display: block;
+    pointer-events: none;
+  }
+  .placed-item.dragging {
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.15);
+    filter: drop-shadow(0 12px 12px rgba(15, 23, 42, 0.28));
+    z-index: 400 !important;
+  }
+  .placed-item.pop-in {
+    animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .placed-item.bloom {
+    animation: bloomPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes bloomPop {
+    0% { transform: translate(-50%, -35%) scale(0.35); }
+    60% { transform: translate(-50%, -58%) scale(1.22); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .placed-item.sway {
+    animation: plantSway 0.55s ease;
+  }
+  @keyframes plantSway {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+    25% { transform: translate(-50%, -54%) rotate(-9deg) scale(1.08); }
+    65% { transform: translate(-50%, -54%) rotate(9deg) scale(1.08); }
+  }
+
+  .placed-item.hop {
+    animation: critterHop 0.52s ease;
+  }
+  @keyframes critterHop {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    25% { transform: translate(-50%, -68%) scale(1.16) rotate(-8deg); }
+    55% { transform: translate(-50%, -50%) scale(0.95) rotate(8deg); }
+    78% { transform: translate(-50%, -60%) scale(1.1) rotate(-4deg); }
+  }
+
+  .placed-item.pop-out {
+    animation: popOut 0.2s ease forwards;
+  }
+  @keyframes popOut {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
+  }
+
+  /* Floating FX particles */
+  .fx-float {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 34px;
+    pointer-events: none;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -200%) scale(0.9); opacity: 0; }
+  }
+
+  .fx-drop {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 30px;
+    pointer-events: none;
+    animation: dropDown 0.58s ease-in forwards;
+  }
+  @keyframes dropDown {
+    0% { transform: translate(-50%, -220%) scale(0.8); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translate(-50%, -20%) scale(1.05); opacity: 0; }
+  }
+
+  /* Bottom Item Dock */
+  #dock {
+    height: 126px;
+    background: #f1f5f9;
+    border-top: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+
+  #cat-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .cat-btn {
+    width: 74px;
+    height: 82px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 4px solid #94a3b8;
+    font-size: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  }
+  .cat-btn:active { transform: scale(0.92); }
+  .cat-btn.active {
+    background: #0284c7;
+    border-color: #0369a1;
+    transform: translateY(-4px);
+    box-shadow: 0 7px 14px rgba(2, 132, 199, 0.3);
+  }
+
+  #item-tray {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 8px 4px;
+    scrollbar-width: none;
+  }
+  #item-tray::-webkit-scrollbar { display: none; }
+
+  .item-btn {
+    width: 78px;
+    height: 82px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 4px solid #cbd5e1;
+    font-size: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.07);
+    transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
+  }
+  .item-btn:active { transform: scale(0.9); }
+  .item-btn.selected {
+    background: #fef9c3;
+    border-color: #eab308;
+    border-width: 5px;
+    transform: translateY(-6px) scale(1.06);
+    box-shadow: 0 8px 14px rgba(234, 179, 8, 0.28);
+  }
+</style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <button class="mode-btn active" id="btn-yard" onclick="setScene('yard', this)">🏡</button>
+    <button class="mode-btn" id="btn-greenhouse" onclick="setScene('greenhouse', this)">🪴</button>
+
+    <div class="toolbar-divider"></div>
+
+    <button class="tool-btn active" id="btn-hand" onclick="setTool('hand', this)">✋</button>
+    <button class="tool-btn" id="btn-erase" onclick="setTool('erase', this)">🧽</button>
+    <button class="tool-btn" id="btn-water" onclick="waterGarden(this)">🚿</button>
+
+    <div class="toolbar-divider"></div>
+
+    <button class="tool-btn" id="btn-undo" onclick="undoItem(this)">↩️</button>
+    <button class="tool-btn" id="btn-clear" onclick="clearScene(this)">🗑️</button>
+  </div>
+
+  <div id="stage-wrap">
+    <div id="scene-stage">
+      <!-- Scene 1: Sunny Backyard Garden -->
+      <svg id="bg-yard" class="scene-bg active" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="100%" stop-color="#e0f2fe" />
+          </linearGradient>
+          <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#86efac" />
+            <stop offset="100%" stop-color="#4ade80" />
+          </linearGradient>
+          <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#92400e" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="1600" height="330" fill="url(#skyGrad)" />
+
+        <!-- Smiling Sun -->
+        <g transform="translate(170, 112)">
+          <circle r="66" fill="#fde047" stroke="#f59e0b" stroke-width="6" />
+          <circle cx="-17" cy="-8" r="5" fill="#92400e" />
+          <circle cx="17" cy="-8" r="5" fill="#92400e" />
+          <path d="M -17 13 Q 0 28 17 13" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <!-- Fluffy Clouds -->
+        <g fill="#ffffff" opacity="0.95">
+          <path d="M 480 128 C 450 128 440 90 472 82 C 478 46 532 40 554 68 C 586 58 618 86 602 116 C 620 130 602 150 576 144 L 484 144 C 466 144 464 132 480 128 Z" />
+          <path d="M 1140 116 C 1106 116 1098 76 1132 68 C 1138 30 1198 26 1222 56 C 1258 46 1292 76 1274 106 C 1294 122 1272 144 1242 136 L 1144 136 C 1124 136 1122 120 1140 116 Z" />
+        </g>
+
+        <!-- Rolling Hills -->
+        <path d="M -20 280 Q 380 175 820 265 T 1620 240 L 1620 400 L -20 400 Z" fill="#86efac" />
+
+        <!-- White Picket Fence -->
+        <g fill="#ffffff" stroke="#cbd5e1" stroke-width="4">
+          <rect x="0" y="294" width="1600" height="16" />
+          <rect x="0" y="346" width="1600" height="16" />
+          <path d="M 28 386 L 28 272 L 50 248 L 72 272 L 72 386 Z" />
+          <path d="M 124 386 L 124 272 L 146 248 L 168 272 L 168 386 Z" />
+          <path d="M 220 386 L 220 272 L 242 248 L 264 272 L 264 386 Z" />
+          <path d="M 316 386 L 316 272 L 338 248 L 360 272 L 360 386 Z" />
+          <path d="M 412 386 L 412 272 L 434 248 L 456 272 L 456 386 Z" />
+          <path d="M 508 386 L 508 272 L 530 248 L 552 272 L 552 386 Z" />
+          <path d="M 604 386 L 604 272 L 626 248 L 648 272 L 648 386 Z" />
+          <path d="M 700 386 L 700 272 L 722 248 L 744 272 L 744 386 Z" />
+          <path d="M 796 386 L 796 272 L 818 248 L 840 272 L 840 386 Z" />
+          <path d="M 892 386 L 892 272 L 914 248 L 936 272 L 936 386 Z" />
+          <path d="M 988 386 L 988 272 L 1010 248 L 1032 272 L 1032 386 Z" />
+          <path d="M 1084 386 L 1084 272 L 1106 248 L 1128 272 L 1128 386 Z" />
+          <path d="M 1180 386 L 1180 272 L 1202 248 L 1224 272 L 1224 386 Z" />
+          <path d="M 1276 386 L 1276 272 L 1298 248 L 1320 272 L 1320 386 Z" />
+          <path d="M 1372 386 L 1372 272 L 1394 248 L 1416 272 L 1416 386 Z" />
+          <path d="M 1468 386 L 1468 272 L 1490 248 L 1512 272 L 1512 386 Z" />
+          <path d="M 1564 386 L 1564 272 L 1586 248 L 1608 272 L 1608 386 Z" />
+        </g>
+
+        <!-- Lawn -->
+        <rect x="0" y="366" width="1600" height="534" fill="url(#lawnGrad)" />
+
+        <!-- Winding Center Garden Path -->
+        <path d="M 754 366 C 740 500, 810 620, 725 900 L 895 900 C 940 620, 860 500, 846 366 Z" fill="#fef3c7" stroke="#fde68a" stroke-width="6" />
+
+        <!-- Left Raised Flower & Veggie Bed -->
+        <rect x="96" y="458" width="564" height="344" rx="34" fill="#15803d" fill-opacity="0.2" />
+        <rect x="86" y="442" width="564" height="344" rx="32" fill="#d97706" stroke="#92400e" stroke-width="8" />
+        <rect x="114" y="470" width="508" height="288" rx="22" fill="url(#soilGrad)" stroke="#78350f" stroke-width="5" />
+        <g stroke="#b45309" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round">
+          <line x1="154" y1="540" x2="582" y2="540" />
+          <line x1="154" y1="614" x2="582" y2="614" />
+          <line x1="154" y1="688" x2="582" y2="688" />
+        </g>
+
+        <!-- Right Raised Flower & Veggie Bed -->
+        <rect x="950" y="458" width="564" height="344" rx="34" fill="#15803d" fill-opacity="0.2" />
+        <rect x="940" y="442" width="564" height="344" rx="32" fill="#d97706" stroke="#92400e" stroke-width="8" />
+        <rect x="968" y="470" width="508" height="288" rx="22" fill="url(#soilGrad)" stroke="#78350f" stroke-width="5" />
+        <g stroke="#b45309" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round">
+          <line x1="1008" y1="540" x2="1436" y2="540" />
+          <line x1="1008" y1="614" x2="1436" y2="614" />
+          <line x1="1008" y1="688" x2="1436" y2="688" />
+        </g>
+      </svg>
+
+      <!-- Scene 2: Cozy Sunny Greenhouse -->
+      <svg id="bg-greenhouse" class="scene-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="glassSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd" />
+            <stop offset="100%" stop-color="#ecfeff" />
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fed7aa" />
+            <stop offset="100%" stop-color="#fdba74" />
+          </linearGradient>
+          <linearGradient id="ghSoil" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#92400e" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+        </defs>
+
+        <!-- Glass Wall Background -->
+        <rect width="1600" height="620" fill="url(#glassSky)" />
+
+        <!-- Soft Sunbeams Through Glass -->
+        <polygon points="180,0 440,0 240,620 0,620" fill="#ffffff" opacity="0.28" />
+        <polygon points="940,0 1220,0 1000,620 740,620" fill="#ffffff" opacity="0.22" />
+
+        <!-- Greenhouse Frame & Glass Panes -->
+        <g stroke="#0f766e" stroke-width="12" fill="none">
+          <line x1="0" y1="150" x2="1600" y2="150" />
+          <line x1="0" y1="380" x2="1600" y2="380" />
+          <line x1="320" y1="0" x2="320" y2="620" />
+          <line x1="640" y1="0" x2="640" y2="620" />
+          <line x1="960" y1="0" x2="960" y2="620" />
+          <line x1="1280" y1="0" x2="1280" y2="620" />
+        </g>
+
+        <!-- Low Brick/Stone Base Wall -->
+        <rect x="0" y="540" width="1600" height="90" fill="#e2e8f0" stroke="#94a3b8" stroke-width="6" />
+
+        <!-- Warm Terracotta Floor -->
+        <rect x="0" y="620" width="1600" height="280" fill="url(#floorGrad)" />
+        <g stroke="#ea580c" stroke-opacity="0.24" stroke-width="4">
+          <line x1="0" y1="710" x2="1600" y2="710" />
+          <line x1="0" y1="805" x2="1600" y2="805" />
+          <line x1="200" y1="620" x2="140" y2="900" />
+          <line x1="440" y1="620" x2="400" y2="900" />
+          <line x1="680" y1="620" x2="665" y2="900" />
+          <line x1="920" y1="620" x2="935" y2="900" />
+          <line x1="1160" y1="620" x2="1200" y2="900" />
+          <line x1="1400" y1="620" x2="1460" y2="900" />
+        </g>
+
+        <!-- Upper Wooden Potting Shelf (Back) -->
+        <rect x="160" y="346" width="1280" height="32" rx="12" fill="#f59e0b" stroke="#92400e" stroke-width="6" />
+        <rect x="230" y="378" width="22" height="162" fill="#b45309" stroke="#78350f" stroke-width="4" />
+        <rect x="1348" y="378" width="22" height="162" fill="#b45309" stroke="#78350f" stroke-width="4" />
+
+        <!-- Foreground Planter Bench 1 (Left) -->
+        <rect x="112" y="514" width="624" height="266" rx="28" fill="#d97706" stroke="#92400e" stroke-width="8" />
+        <rect x="142" y="542" width="564" height="208" rx="18" fill="url(#ghSoil)" stroke="#78350f" stroke-width="5" />
+        <rect x="150" y="780" width="32" height="72" rx="8" fill="#92400e" />
+        <rect x="666" y="780" width="32" height="72" rx="8" fill="#92400e" />
+
+        <!-- Foreground Planter Bench 2 (Right) -->
+        <rect x="864" y="514" width="624" height="266" rx="28" fill="#d97706" stroke="#92400e" stroke-width="8" />
+        <rect x="894" y="542" width="564" height="208" rx="18" fill="url(#ghSoil)" stroke="#78350f" stroke-width="5" />
+        <rect x="902" y="780" width="32" height="72" rx="8" fill="#92400e" />
+        <rect x="1418" y="780" width="32" height="72" rx="8" fill="#92400e" />
+      </svg>
+
+      <!-- Placed Items -->
+      <div id="items-layer"></div>
+
+      <!-- Water Drops & Sparkles -->
+      <div id="fx-layer"></div>
+    </div>
+  </div>
+
+  <div id="dock">
+    <div id="cat-tabs">
+      <button class="cat-btn active" id="cat-flowers" onclick="setCategory('flowers', this)">🌻</button>
+      <button class="cat-btn" id="cat-veggies" onclick="setCategory('veggies', this)">🍓</button>
+      <button class="cat-btn" id="cat-nature" onclick="setCategory('nature', this)">🌳</button>
+      <button class="cat-btn" id="cat-yard" onclick="setCategory('yard', this)">
+        <svg viewBox="0 0 120 120" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 24 44 L 96 44 L 86 106 L 34 106 Z" fill="#ea580c" stroke="#9a3412" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="16" y="28" width="88" height="20" rx="8" fill="#f97316" stroke="#9a3412" stroke-width="6"/>
+          <ellipse cx="60" cy="28" rx="34" ry="7" fill="#78350f"/>
+        </svg>
+      </button>
+      <button class="cat-btn" id="cat-critters" onclick="setCategory('critters', this)">🦋</button>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <div id="item-tray"></div>
+  </div>
+
+<script>
+  const CUSTOM_SVGS = {
+    POT: `<svg viewBox="0 0 120 120" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 24 44 L 96 44 L 86 106 L 34 106 Z" fill="#ea580c" stroke="#9a3412" stroke-width="5.5" stroke-linejoin="round"/>
+      <rect x="16" y="28" width="88" height="20" rx="8" fill="#f97316" stroke="#9a3412" stroke-width="5.5"/>
+      <ellipse cx="60" cy="28" rx="35" ry="7.5" fill="#78350f"/>
+    </svg>`,
+    STONE: `<svg viewBox="0 0 140 90" width="1.25em" height="0.8em" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 16 50 C 12 22, 44 10, 76 12 C 110 14, 130 30, 126 54 C 122 76, 94 82, 62 80 C 30 78, 18 68, 16 50 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="6"/>
+      <path d="M 34 34 Q 68 22, 102 34" fill="none" stroke="#f1f5f9" stroke-width="6" stroke-linecap="round"/>
+    </svg>`
+  };
+
+  const CATEGORIES = {
+    flowers: {
+      layer: 85,
+      sproutable: true,
+      items: ['🌻', '🌷', '🌹', '🌺', '🌸', '🌼', '💐', '🪻', '🪷', '🍀', '🌿']
+    },
+    veggies: {
+      layer: 85,
+      sproutable: true,
+      items: ['🍓', '🍅', '🥕', '🍆', '🫑', '🥒', '🌽', '🎃', '🍉', '🫐', '🥦', '🥬']
+    },
+    nature: {
+      layer: 45,
+      sproutable: false,
+      items: ['🌳', '🌲', '🌴', '🌵', '🍄', '🪵', '🪨', '🌾']
+    },
+    yard: {
+      layer: 20,
+      sproutable: false,
+      items: ['POT', 'STONE', '🏡', '⛲', '⛱️', '🪑', '🏮', '🌈', '☀️']
+    },
+    critters: {
+      layer: 135,
+      sproutable: false,
+      items: ['🐰', '🦋', '🐝', '🐞', '🐸', '🐢', '🦔', '🐌', '🐦', '🐿️', '🦆']
+    }
+  };
+
+  const CRITTERS = new Set(CATEGORIES.critters.items);
+  const BASE_SUPPORTS = new Set(['POT', 'STONE']);
+  const SEEDLING_SIZE = 44;
+
+  // Realistic relative sizes (pots large enough to hold flowers; trees tall; berries small)
+  const ITEM_SIZES = {
+    // Yard & bases
+    '🏡': 144,
+    '⛱️': 134,
+    '⛲': 126,
+    '🌈': 152,
+    'POT': 116,
+    'STONE': 96,
+    '🪑': 92,
+    '☀️': 90,
+    '🏮': 68,
+
+    // Trees & nature
+    '🌳': 154,
+    '🌲': 152,
+    '🌴': 154,
+    '🌵': 102,
+    '🌾': 92,
+    '🪵': 82,
+    '🪨': 64,
+    '🍄': 52,
+
+    // Flowers
+    '🌻': 84,
+    '💐': 72,
+    '🪷': 64,
+    '🌺': 62,
+    '🌷': 60,
+    '🌹': 60,
+    '🪻': 64,
+    '🌿': 60,
+    '🌼': 54,
+    '🌸': 52,
+    '🍀': 46,
+
+    // Berries & veggies
+    '🎃': 78,
+    '🍉': 74,
+    '🌽': 64,
+    '🥬': 62,
+    '🥦': 58,
+    '🍆': 58,
+    '🥕': 58,
+    '🥒': 58,
+    '🫑': 54,
+    '🍅': 50,
+    '🍓': 40,
+    '🫐': 40,
+
+    // Critters
+    '🐰': 88,
+    '🦆': 84,
+    '🐢': 76,
+    '🐿️': 74,
+    '🦔': 70,
+    '🐸': 68,
+    '🐦': 64,
+    '🦋': 56,
+    '🐌': 52,
+    '🐝': 46,
+    '🐞': 42
+  };
+
+  let currentScene = 'yard';
+  let currentCategory = 'flowers';
+  let selectedItem = { emoji: '🌻', cat: 'flowers' };
+  let currentTool = 'hand'; // 'hand' | 'erase'
+  let nextId = 1;
+  let audioCtx = null;
+
+  const sceneData = {
+    yard: [],
+    greenhouse: []
+  };
+
+  const sceneStage = document.getElementById('scene-stage');
+  const bgYard = document.getElementById('bg-yard');
+  const bgGreenhouse = document.getElementById('bg-greenhouse');
+  const itemsLayer = document.getElementById('items-layer');
+  const fxLayer = document.getElementById('fx-layer');
+  const itemTray = document.getElementById('item-tray');
+
+  function getItemSize(item) {
+    if (item.stage === 0) return SEEDLING_SIZE;
+    return ITEM_SIZES[item.emoji] || 58;
+  }
+
+  function setItemVisual(el, token, stage = 1) {
+    if (stage === 0) {
+      el.textContent = '🌱';
+      return;
+    }
+    if (CUSTOM_SVGS[token]) {
+      el.innerHTML = CUSTOM_SVGS[token];
+    } else {
+      el.textContent = token;
+    }
+  }
+
+  function playTone(freq, type = 'sine', dur = 0.16, vol = 0.14) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playPopSound() {
+    const pitch = 380 + Math.random() * 220;
+    playTone(pitch, 'sine', 0.11, 0.14);
+    setTimeout(() => playTone(pitch * 1.32, 'sine', 0.1, 0.1), 45);
+  }
+
+  function playBloomSound() {
+    playTone(523, 'sine', 0.11, 0.14);
+    setTimeout(() => playTone(659, 'sine', 0.11, 0.14), 70);
+    setTimeout(() => playTone(880, 'sine', 0.18, 0.14), 140);
+  }
+
+  function playWaterShowerSound() {
+    const notes = [440, 523, 587, 659, 784, 880];
+    notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.14, 0.12), i * 65));
+  }
+
+  function spawnFx(xPct, yPct, emoji, cls = 'fx-float') {
+    const fx = document.createElement('div');
+    fx.className = cls;
+    fx.textContent = emoji;
+    fx.style.left = `${xPct}%`;
+    fx.style.top = `${yPct}%`;
+    fxLayer.appendChild(fx);
+    setTimeout(() => fx.remove(), cls === 'fx-drop' ? 620 : 920);
+  }
+
+  function setScene(scene, btn) {
+    if (btn) btn.blur();
+    currentScene = scene;
+    document.getElementById('btn-yard').classList.toggle('active', scene === 'yard');
+    document.getElementById('btn-greenhouse').classList.toggle('active', scene === 'greenhouse');
+    bgYard.classList.toggle('active', scene === 'yard');
+    bgGreenhouse.classList.toggle('active', scene === 'greenhouse');
+    renderItems();
+    playTone(scene === 'yard' ? 480 : 560, 'sine', 0.15);
+  }
+
+  function setTool(tool, btn) {
+    if (btn) btn.blur();
+    if (tool === 'erase') {
+      currentTool = currentTool === 'erase' ? 'hand' : 'erase';
+    } else {
+      currentTool = 'hand';
+    }
+    updateToolUI();
+    playTone(currentTool === 'erase' ? 240 : 420, 'triangle', 0.13);
+  }
+
+  function updateToolUI() {
+    document.getElementById('btn-hand').classList.toggle('active', currentTool === 'hand');
+    document.getElementById('btn-erase').classList.toggle('active', currentTool === 'erase');
+    renderTray();
+  }
+
+  function setCategory(cat, btn) {
+    if (btn) btn.blur();
+    currentCategory = cat;
+    Object.keys(CATEGORIES).forEach(k => {
+      document.getElementById(`cat-${k}`).classList.toggle('active', k === cat);
+    });
+    selectedItem = { emoji: CATEGORIES[cat].items[0], cat };
+    currentTool = 'hand';
+    updateToolUI();
+    playTone(460, 'sine', 0.12);
+  }
+
+  function renderTray() {
+    itemTray.innerHTML = '';
+    const list = CATEGORIES[currentCategory].items;
+    list.forEach((emoji, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'item-btn';
+      setItemVisual(btn, emoji, 1);
+      if (currentTool === 'hand' && selectedItem.emoji === emoji && selectedItem.cat === currentCategory) {
+        btn.classList.add('selected');
+      }
+      btn.onclick = () => {
+        btn.blur();
+        selectedItem = { emoji, cat: currentCategory };
+        currentTool = 'hand';
+        updateToolUI();
+        playTone(360 + (idx % 6) * 45, 'sine', 0.11);
+      };
+      itemTray.appendChild(btn);
+    });
+  }
+
+  function clampPct(val, pad = 4) {
+    return Math.max(pad, Math.min(100 - pad, val));
+  }
+
+  function clientToPct(clientX, clientY) {
+    const rect = sceneStage.getBoundingClientRect();
+    const xPct = clampPct(((clientX - rect.left) / rect.width) * 100);
+    const yPct = clampPct(((clientY - rect.top) / rect.height) * 100);
+    return { xPct, yPct };
+  }
+
+  function addItemAt(xPct, yPct) {
+    const cat = selectedItem.cat;
+    const isSeed = CATEGORIES[cat].sproutable;
+    const item = {
+      id: nextId++,
+      emoji: selectedItem.emoji,
+      cat,
+      stage: isSeed ? 0 : 1,
+      x: xPct,
+      y: yPct,
+      z: CATEGORIES[cat].layer + (nextId % 40)
+    };
+    sceneData[currentScene].push(item);
+    const el = createItemElement(item, true);
+    itemsLayer.appendChild(el);
+    playPopSound();
+    spawnFx(xPct, yPct - 4, isSeed ? '🌱' : '✨');
+  }
+
+  function bloomItem(item, el) {
+    item.stage = 1;
+    setItemVisual(el, item.emoji, 1);
+    el.style.fontSize = `${getItemSize(item)}px`;
+    el.classList.remove('pop-in', 'bloom', 'sway');
+    el.offsetHeight;
+    el.classList.add('bloom');
+    spawnFx(item.x, item.y - 6, '✨');
+  }
+
+  function removeItemById(id, el) {
+    const list = sceneData[currentScene];
+    const idx = list.findIndex(it => it.id === id);
+    if (idx === -1) return;
+    list.splice(idx, 1);
+    if (el) {
+      el.classList.add('pop-out');
+      setTimeout(() => el.remove(), 200);
+    } else {
+      renderItems();
+    }
+    playTone(230, 'triangle', 0.14);
+  }
+
+  function createItemElement(item, animateIn = false) {
+    const el = document.createElement('div');
+    el.className = 'placed-item' + (animateIn ? ' pop-in' : '');
+    el.dataset.id = item.id;
+    setItemVisual(el, item.emoji, item.stage);
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+    el.style.fontSize = `${getItemSize(item)}px`;
+    el.style.zIndex = item.z;
+
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+
+      if (currentTool === 'erase') {
+        removeItemById(item.id, el);
+        return;
+      }
+
+      el.setPointerCapture(e.pointerId);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
+      const onMove = (me) => {
+        const dx = me.clientX - startX;
+        const dy = me.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 7) {
+          moved = true;
+          el.classList.add('dragging');
+        }
+        if (moved) {
+          const { xPct, yPct } = clientToPct(me.clientX, me.clientY);
+          item.x = xPct;
+          item.y = yPct;
+          el.style.left = `${xPct}%`;
+          el.style.top = `${yPct}%`;
+        }
+      };
+
+      const onUp = (ue) => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onUp);
+        el.classList.remove('dragging');
+
+        if (moved) {
+          item.z = CATEGORIES[item.cat].layer + ((++nextId) % 40);
+          el.style.zIndex = item.z;
+          playTone(440, 'sine', 0.08, 0.1);
+          return;
+        }
+
+        // Tapped without dragging
+        if (item.stage === 0) {
+          // Tap a seedling to water & bloom it
+          spawnFx(item.x, item.y - 4, '💧', 'fx-drop');
+          playBloomSound();
+          setTimeout(() => bloomItem(item, el), 180);
+        } else if (BASE_SUPPORTS.has(item.emoji) && selectedItem.cat !== 'yard') {
+          // Plant or place items directly on top of a pot or stepping stone
+          const { xPct, yPct } = clientToPct(ue.clientX, ue.clientY);
+          addItemAt(xPct, yPct);
+        } else if (CATEGORIES[item.cat].sproutable && selectedItem.cat === 'critters') {
+          // Let butterflies/bees land directly on top of flowers
+          const { xPct, yPct } = clientToPct(ue.clientX, ue.clientY);
+          addItemAt(xPct, yPct);
+        } else if (CRITTERS.has(item.emoji)) {
+          el.classList.remove('hop');
+          el.offsetHeight;
+          el.classList.add('hop');
+          playTone(540, 'sine', 0.1, 0.14);
+          setTimeout(() => playTone(720, 'sine', 0.14, 0.14), 85);
+          const reactions = ['❤️', '✨', '🎵'];
+          spawnFx(item.x, item.y - 7, reactions[Math.floor(Math.random() * reactions.length)]);
+        } else if (CATEGORIES[item.cat].sproutable) {
+          el.classList.remove('sway');
+          el.offsetHeight;
+          el.classList.add('sway');
+          playTone(560 + Math.random() * 140, 'sine', 0.12);
+          spawnFx(item.x, item.y - 6, '✨');
+        }
+      };
+
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
+    });
+
+    return el;
+  }
+
+  function renderItems() {
+    itemsLayer.innerHTML = '';
+    sceneData[currentScene].forEach(item => {
+      itemsLayer.appendChild(createItemElement(item, false));
+    });
+  }
+
+  sceneStage.addEventListener('pointerdown', (e) => {
+    if (currentTool !== 'hand') return;
+    if (e.target !== sceneStage && e.target !== itemsLayer) return;
+    const { xPct, yPct } = clientToPct(e.clientX, e.clientY);
+    addItemAt(xPct, yPct);
+  });
+
+  function waterGarden(btn) {
+    if (btn) btn.blur();
+    playWaterShowerSound();
+
+    const list = sceneData[currentScene];
+    const plants = list.filter(it => CATEGORIES[it.cat].sproutable);
+
+    if (!plants.length) {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => spawnFx(18 + i * 13, 52 + (i % 2) * 14, '💧', 'fx-drop'), i * 65);
+      }
+      return;
+    }
+
+    plants.forEach((item, i) => {
+      const el = itemsLayer.querySelector(`[data-id="${item.id}"]`);
+      if (!el) return;
+      const delay = (i % 7) * 85;
+      setTimeout(() => {
+        spawnFx(item.x, item.y - 2, '💧', 'fx-drop');
+        setTimeout(() => {
+          if (item.stage === 0) {
+            bloomItem(item, el);
+          } else {
+            el.classList.remove('sway');
+            el.offsetHeight;
+            el.classList.add('sway');
+            spawnFx(item.x, item.y - 6, '✨');
+          }
+        }, 200);
+      }, delay);
+    });
+  }
+
+  function undoItem(btn) {
+    if (btn) btn.blur();
+    const list = sceneData[currentScene];
+    if (!list.length) return;
+    const last = list[list.length - 1];
+    const el = itemsLayer.querySelector(`[data-id="${last.id}"]`);
+    removeItemById(last.id, el);
+  }
+
+  function clearScene(btn) {
+    if (btn) btn.blur();
+    if (!sceneData[currentScene].length) return;
+    sceneData[currentScene] = [];
+    itemsLayer.innerHTML = '';
+    playTone(210, 'sawtooth', 0.18, 0.12);
+  }
+
+  function seedWelcome() {
+    const starters = [
+      { emoji: '🌻', cat: 'flowers', stage: 1, x: 18, y: 63 },
+      { emoji: '🌷', cat: 'flowers', stage: 0, x: 26, y: 68 },
+      { emoji: '🍓', cat: 'veggies', stage: 0, x: 34, y: 65 },
+      { emoji: 'STONE', cat: 'yard', stage: 1, x: 50, y: 74 },
+      { emoji: '🐰', cat: 'critters', stage: 1, x: 75, y: 66 },
+      { emoji: '🦋', cat: 'critters', stage: 1, x: 21, y: 54 }
+    ];
+    starters.forEach(s => {
+      sceneData.yard.push({
+        id: nextId++,
+        emoji: s.emoji,
+        cat: s.cat,
+        stage: s.stage,
+        x: s.x,
+        y: s.y,
+        z: CATEGORIES[s.cat].layer + nextId
+      });
+    });
+  }
+
+  seedWelcome();
+  updateToolUI();
+  renderItems();
+</script>
+</body>
+</html>
